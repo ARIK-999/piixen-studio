@@ -18,7 +18,7 @@ Support the project: [Buy me a coffee](https://www.supportkori.com/ishraq)
 - Local browser storage for favorites, recent tools, notes, and session state
 - PDF, QR, Markdown, calculator, study, and productivity utilities
 - Public GitHub repository prepared for hosting, collaboration, and portfolio use
-- Netlify-ready static deployment configuration
+- Ready for paid domain hosting at `www.studio.piixen.com`
 
 ## Tool Categories
 
@@ -38,7 +38,6 @@ Support the project: [Buy me a coffee](https://www.supportkori.com/ishraq)
 |-- assets/
 |-- archive/
 |   `-- Piixen Studio.original.html
-|-- netlify.toml
 |-- package.json
 |-- LICENSE
 |-- SECURITY.md
@@ -69,12 +68,13 @@ The app can also be opened directly from `index.html`, but a local server is rec
 
 ## Deployment
 
-This repository is configured for static hosting. On Netlify, use:
+This project is built for standard paid domain hosting. Upload these files to your hosting account's public web directory for `www.studio.piixen.com`:
 
-- Build command: none
-- Publish directory: `.`
+- `index.html`
+- `src/`
+- `assets/`
 
-The included `netlify.toml` adds basic security headers and SPA-style fallback routing.
+No backend, build step, or platform-specific deployment service is required. The site runs as a static browser app.
 
 ## Privacy Model
 
