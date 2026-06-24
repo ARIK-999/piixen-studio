@@ -1,0 +1,24 @@
+{
+  "name": "piixen-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Piixen Studio is a premium client-side toolkit for students, developers, designers, and freelancers.",
+  "homepage": "https://www.studio.piixen.com",
+  "scripts": {
+    "start": "npx serve .",
+    "check": "node --check src/app.js"
+  },
+  "keywords": [
+    "piixen",
+    "studio",
+    "tools",
+    "utilities",
+    "student-tools",
+    "client-side"
+  ],
+  "author": "Ishraq Ahmed",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

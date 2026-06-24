@@ -1,0 +1,1543 @@
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Piixen Studio | Ultra-Premium Digital Suite</title>
+    <meta name="description" content="25 Free Premium Tools for Students, Developers, Designers &amp; Freelancers. Entirely client-side and secure. Owned by Piixen BD.">
+    <meta name="author" content="Ishraq Ahmed">
+    
+    <!-- Open Graph Protocol -->
+    <meta property="og:title" content="Piixen Studio | Enterprise Utilities">
+    <meta property="og:description" content="25 premium, zero-latency local utilities for compromise-free workflows.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.piixen.com">
+    
+    <!-- Premium Fonts & CDN Components -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        black: '#000000',
+                        zinc: {
+                            950: '#050505',
+                            900: '#111111',
+                            800: '#1A1A1A',
+                            700: '#2A2A2A',
+                            600: '#444444',
+                            500: '#666666',
+                            400: '#888888',
+                            200: '#E5E5E5',
+                            100: '#F5F5F5'
+                        },
+                        accent: '#ffffff'
+                    },
+                    animation: {
+                        'spring-up': 'springUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'blur-reveal': 'blurReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'float': 'float 10s ease-in-out infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        springUp: {
+                            '0%': { opacity: '0', transform: 'translateY(24px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' }
+                        },
+                        blurReveal: {
+                            '0%': { opacity: '0', transform: 'translateY(15px)', filter: 'blur(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)', filter: 'blur(0)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        ::selection { background: #ffffff; color: #000000; }
+        
+        body { 
+            background-color: #000000; color: #E5E5E5; 
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
+            min-height: 100vh; display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Orbs */
+        .orb-1 { position: fixed; top: -10%; left: 20%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 60%); z-index: -1; pointer-events: none; filter: blur(60px); }
+        .orb-2 { position: fixed; bottom: -20%; right: -10%; width: 40vw; height: 40vw; background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0) 60%); z-index: -1; pointer-events: none; filter: blur(60px); }
+
+        /* Subtle Grain */
+        .grain-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: #1A1A1A; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444444; }
+
+        /* UI Components */
+        .premium-card {
+            background: rgba(5, 5, 5, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #111111; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .premium-card:hover { 
+            border-color: #2A2A2A; background: rgba(17, 17, 17, 0.8);
+            transform: translateY(-4px); box-shadow: 0 12px 40px -10px rgba(0,0,0,0.8);
+        }
+        
+        .premium-input {
+            width: 100%; background: #050505; border: 1px solid #1A1A1A; 
+            color: #ffffff; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem;
+            transition: all 0.2s ease; outline: none; font-family: inherit;
+        }
+        .premium-input:focus { border-color: #666666; box-shadow: 0 0 0 1px #666666; background: #000000; }
+        
+        .btn-primary {
+            background: #ffffff; color: #000000; padding: 0.6rem 1.25rem; border-radius: 6px; 
+            font-weight: 600; font-size: 0.85rem; border: 1px solid transparent;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer;
+        }
+        .btn-primary:hover { background: #E5E5E5; transform: scale(0.98); }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.03); color: #ffffff; padding: 0.6rem 1.25rem; border-radius: 6px; 
+            font-weight: 500; font-size: 0.85rem; border: 1px solid #1A1A1A;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); backdrop-filter: blur(4px);
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: #444444; }
+
+        .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+        .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+        .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+        .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+
+        /* Typography Polish */
+        .text-gradient { background: linear-gradient(180deg, #FFFFFF 0%, #666666 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* Tool specifics */
+        .matrix-cell { min-height: 50px; padding: 0.5rem; outline: none; border: 1px solid #1A1A1A; transition: background 0.2s; }
+        .matrix-cell:focus { background: #111111; }
+    </style>
+
+
+    <div class="grain-overlay"></div>
+    <div class="orb-1 animate-float"></div>
+    <div class="orb-2 animate-float" style="animation-delay: -5s"></div>
+
+    <nav class="sticky top-0 z-50 border-b border-zinc-900 bg-black/50 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" onclick="router.navigate('home')" class="flex items-center gap-4 group">
+                <!-- Premium SVG Logo -->
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="group-hover:scale-105 transition-transform duration-500">
+                    <rect x="2" y="2" width="10" height="10" rx="2" fill="white"></rect>
+                    <rect x="2" y="14" width="10" height="8" rx="2" fill="rgba(255,255,255,0.3)"></rect>
+                    <rect x="14" y="2" width="8" height="20" rx="2" fill="none" stroke="white" stroke-width="2"></rect>
+                    <circle cx="18" cy="12" r="1.5" fill="white"></circle>
+                </svg>
+                <span class="font-semibold tracking-tight text-sm text-white">Piixen Studio</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-400">
+                <a href="#" onclick="router.navigate('home')" class="hover:text-white transition-colors">Platform</a>
+                <a href="#" onclick="router.navigate('tools')" class="hover:text-white transition-colors">Directory</a>
+                <a href="#" onclick="router.navigate('about')" class="hover:text-white transition-colors">Enterprise</a>
+                
+                <div class="relative group ml-4">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-zinc-600 text-[10px]"></i>
+                    </div>
+                    <input type="text" id="tool-search" placeholder="Search parameters..." class="bg-zinc-950 border border-zinc-800 text-white text-xs rounded-md pl-8 pr-3 py-1.5 focus:outline-none focus:border-zinc-500 transition-all w-56 placeholder-zinc-600 shadow-inner">
+                    <div id="search-results-box" class="absolute top-full right-0 mt-2 w-64 bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl hidden flex-col overflow-hidden max-h-[300px] overflow-y-auto z-50"></div>
+                </div>
+            </div>
+
+            <!-- Mobile Controller -->
+            <button class="md:hidden text-zinc-400 hover:text-white" onclick="document.getElementById('mobile-nav-panel').classList.toggle('hidden')">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div id="mobile-nav-panel" class="hidden md:hidden border-t border-zinc-900 bg-zinc-950 p-6 flex flex-col gap-4 text-sm font-medium">
+            <input type="text" id="tool-search-mobile" placeholder="Search..." class="bg-black border border-zinc-800 text-white text-xs rounded pl-3 pr-3 py-2 w-full">
+            <a href="#" onclick="router.navigate('home'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Platform</a>
+            <a href="#" onclick="router.navigate('tools'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Directory</a>
+            <a href="#" onclick="router.navigate('about'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Enterprise</a>
+        </div>
+    </nav>
+
+    <main id="main-frame-root" class="flex-grow w-full max-w-7xl mx-auto px-6 py-12 md:py-20 relative z-10">
+        <!-- Dynamic content injected here -->
+    </main>
+
+    <footer class="border-t border-zinc-900 bg-black pt-16 pb-8 px-6 mt-auto text-xs relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-3 mb-4">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <rect x="2" y="2" width="10" height="10" rx="2" fill="white"></rect>
+                        <rect x="2" y="14" width="10" height="8" rx="2" fill="rgba(255,255,255,0.3)"></rect>
+                        <rect x="14" y="2" width="8" height="20" rx="2" fill="none" stroke="white" stroke-width="2"></rect>
+                    </svg>
+                    <span class="font-bold text-white text-sm tracking-tight">Piixen Studio</span>
+                </div>
+                <p class="text-zinc-500 max-w-sm leading-relaxed mb-6">
+                    A clinical, zero-latency toolkit for professionals. Pure client-side execution, ensuring absolute data sovereignty and blistering performance.
+                </p>
+                <div class="flex gap-4">
+                    <a href="https://www.piixen.com" target="_blank" class="w-8 h-8 rounded border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors"><i class="fas fa-globe"></i></a>
+                    <a href="https://github.com/ARIK-999" target="_blank" class="w-8 h-8 rounded border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-medium mb-4 tracking-wide">Documentation</h4>
+                <ul class="space-y-3 text-zinc-500">
+                    <li><a href="#" onclick="router.navigate('privacy')" class="hover:text-white transition-colors">Privacy Doctrine</a></li>
+                    <li><a href="#" onclick="router.navigate('terms')" class="hover:text-white transition-colors">Terms of Service</a></li>
+                    <li><a href="#" onclick="router.navigate('copyright')" class="hover:text-white transition-colors">Intellectual Property</a></li>
+                    <li><a href="#" onclick="router.navigate('disclaimer')" class="hover:text-white transition-colors">System Disclaimer</a></li>
+                    <li><a href="#" onclick="router.navigate('cookies')" class="hover:text-white transition-colors">Cookie Protocol</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-medium mb-4 tracking-wide">Enterprise</h4>
+                <ul class="space-y-3 text-zinc-500">
+                    <li><a href="#" onclick="router.navigate('about')" class="hover:text-white transition-colors">Architecture Bio</a></li>
+                    <li><a href="https://www.piixen.com" target="_blank" class="hover:text-white transition-colors">Piixen BD Agency</a></li>
+                    <li><a href="https://www.ishraq.piixen.com" target="_blank" class="hover:text-white transition-colors">Lead Architect</a></li>
+                    <li><a href="https://www.supportkori.com/ishraq" target="_blank" class="text-white flex items-center gap-2 hover:underline mt-2"><i class="fas fa-coffee"></i> Buy me a coffee</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto pt-6 border-t border-zinc-900 flex flex-col md:flex-row justify-between items-center gap-4 text-zinc-600 font-mono text-[10px] tracking-widest">
+            <p>STATUS: <span class="text-green-500">SECURE LOCAL</span> | © 2026 PIIXEN STUDIO</p>
+            <p>CODE BY <a href="https://www.ishraq.piixen.com" target="_blank" class="text-white hover:underline">ISHRAQ AHMED</a> | BY <a href="https://www.piixen.com" target="_blank" class="text-white hover:underline">PIIXEN BD</a></p>
+        </div>
+    </footer>
+
+    <script>
+        const categories = {
+            student: { id: 'student', title: 'Education Algorithms', icon: 'fa-book-open' },
+            developer: { id: 'developer', title: 'Developer Compute', icon: 'fa-terminal' },
+            designer: { id: 'designer', title: 'Design & Aesthetics', icon: 'fa-bezier-curve' },
+            freelancer: { id: 'freelancer', title: 'Business Operations', icon: 'fa-briefcase' }
+        };
+
+        const tools = [
+            // Student
+            { id: 'cgpa-calc', cat: 'student', title: 'CGPA Compiler', icon: 'fa-graduation-cap', desc: 'Compile cumulative academic records over customizable multi-semesters.', hasPdf: true },
+            { id: 'gpa-calc', cat: 'student', title: 'Term GPA Estimator', icon: 'fa-calculator', desc: 'Predict individual term grades against precise weight assignments.', hasPdf: true },
+            { id: 'attendance-calc', cat: 'student', title: 'Attendance Matrix', icon: 'fa-clipboard-user', desc: 'Track absence limits, attendance percentage, and target thresholds.', hasPdf: true },
+            { id: 'grade-calc', cat: 'student', title: 'Assessment Predictor', icon: 'fa-check-double', desc: 'Weigh assignments, quiz blocks, and midterms against final marks.', hasPdf: true },
+            { id: 'percentage-calc', cat: 'student', title: 'Percentage Logic', icon: 'fa-percent', desc: 'Perform multi-direction percentage calculations instantly.', hasPdf: false },
+            { id: 'scientific-calc', cat: 'student', title: 'Scientific Calculator', icon: 'fa-square-root-variable', desc: 'Mathematical compiler with trigonometry, logarithms, and powers.', hasPdf: false },
+            { id: 'study-planner', cat: 'student', title: 'Kanban Planner', icon: 'fa-list-check', desc: 'Organize study lists, curriculum task status, and milestone timelines.', hasPdf: true },
+            { id: 'routine-planner', cat: 'student', title: 'Routine Matrix', icon: 'fa-table-cells', desc: 'Tabular time routing framework with automatic browser caching.', hasPdf: true },
+            
+            // Developer
+            { id: 'json-formatter', cat: 'developer', title: 'JSON Validator', icon: 'fa-code', desc: 'Parse, validate, clean, and minify raw payload structures.' },
+            { id: 'base64-tool', cat: 'developer', title: 'Base64 Cipher', icon: 'fa-shield-halved', desc: 'Securely translate raw strings to base64 encoding and back.' },
+            { id: 'url-tool', cat: 'developer', title: 'URL Encode / Decode', icon: 'fa-link', desc: 'Format query strings, escape path elements, and clean params.' },
+            { id: 'regex-tester', cat: 'developer', title: 'Regex Execution', icon: 'fa-asterisk', desc: 'Test structures against regular expressions with real-time match blocks.' },
+            { id: 'uuid-gen', cat: 'developer', title: 'UUID v4 Engine', icon: 'fa-fingerprint', desc: 'Generate cryptographically unique identifiers at custom scale.' },
+            { id: 'password-gen', cat: 'developer', title: 'High-Entropy Keygen', icon: 'fa-key', desc: 'Symmetrical entropy mapping to build bulletproof passwords.' },
+            { id: 'password-strength', cat: 'developer', title: 'Entropy Evaluator', icon: 'fa-bolt', desc: 'Evaluate entropy density, characters composition, and crack complexity.' },
+            { id: 'timestamp-conv', cat: 'developer', title: 'Epoch Translator', icon: 'fa-clock', desc: 'Convert UNIX epoch intervals to human dates and vice versa.' },
+
+            // Designer
+            { id: 'qr-generator', cat: 'designer', title: 'QR Synthesizer', icon: 'fa-qrcode', desc: 'Compile parameters and URLs into secure visual barcodes.', hasPdf: true },
+            { id: 'color-palette', cat: 'designer', title: 'Palette Harmony', icon: 'fa-swatchbook', desc: 'Synthesize custom harmonious swatches with hex details.', hasPdf: true },
+            { id: 'gradient-gen', cat: 'designer', title: 'Gradient Compiler', icon: 'fa-fill-drip', desc: 'Plot multi-stop linear color gradients and export raw styling.', hasPdf: true },
+            { id: 'image-color', cat: 'designer', title: 'Raster Extraction', icon: 'fa-eye-dropper', desc: 'Analyze uploaded raster images and extract principal hex signatures.', hasPdf: true },
+
+            // Freelancer
+            { id: 'invoice-gen', cat: 'freelancer', title: 'Enterprise Billing', icon: 'fa-file-invoice', desc: 'Formal client billing compilation with premium PDF layout.', hasPdf: true },
+            { id: 'quote-gen', cat: 'freelancer', title: 'Proposal Estimator', icon: 'fa-file-signature', desc: 'Prepare budget estimates, client proposals, and term requirements.', hasPdf: true },
+            { id: 'expense-tracker', cat: 'freelancer', title: 'Expense Mapping', icon: 'fa-wallet', desc: 'Map operational costs, category ratios, and balance sheets.', hasPdf: true },
+            { id: 'markdown-editor', cat: 'freelancer', title: 'Markdown Workspace', icon: 'fa-markdown', desc: 'Live workspace rendering markdown layout sheets directly.', hasPdf: true },
+            { id: 'notes-editor', cat: 'freelancer', title: 'Secure Documents', icon: 'fa-file-lines', desc: 'Auto-saving local document suite with precise printed layouts.', hasPdf: true }
+        ];
+
+        let appState = {
+            recent: [],
+            favs: []
+        };
+        
+        try {
+            const rawRecent = JSON.parse(localStorage.getItem('px_recent') || '[]');
+            const rawFavs = JSON.parse(localStorage.getItem('px_favs') || '[]');
+            // Safely filter out any old, broken, or mismatched IDs from local storage
+            appState.recent = (Array.isArray(rawRecent) ? rawRecent : []).filter(id => tools.some(t => t.id === id));
+            appState.favs = (Array.isArray(rawFavs) ? rawFavs : []).filter(id => tools.some(t => t.id === id));
+        } catch(e) {
+            console.error("Local storage initialization error:", e);
+        }
+
+        const EnterprisePDF = {
+            export: (title, opts = {}) => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: opts.layout || 'p', unit: 'mm', format: 'a4' });
+                const w = doc.internal.pageSize.width;
+                const h = doc.internal.pageSize.height;
+
+                const cBlack = [0, 0, 0];
+                const cGrey = [60, 60, 60];
+                const cLight = [230, 230, 230];
+
+                // Watermark
+                doc.setTextColor(248, 248, 248);
+                doc.setFontSize(opts.layout === 'l' ? 140 : 100);
+                doc.setFont("courier", "bold");
+                doc.text("PIIXEN", w/2, h/2 + 20, { angle: 45, align: "center" });
+
+                // Barcode Function for Clinical Look
+                const drawBarcode = (x, y, width, height) => {
+                    doc.setDrawColor(...cBlack);
+                    doc.setFillColor(...cBlack);
+                    let currX = x;
+                    while(currX < x + width) {
+                        const barW = Math.random() * 1.5 + 0.2;
+                        if(currX + barW <= x + width) doc.rect(currX, y, barW, height, 'F');
+                        currX += barW + (Math.random() * 1.5 + 0.2);
+                    }
+                };
+
+                // Rigid Header Rule
+                doc.setDrawColor(...cBlack);
+                doc.setLineWidth(0.8);
+                doc.line(12, 12, w - 12, 12);
+                doc.setLineWidth(0.3);
+                doc.line(12, 14, w - 12, 14);
+
+                // Branding
+                doc.setTextColor(...cBlack);
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.text("PIIXEN STUDIO", 12, 22);
+                doc.setFontSize(7);
+                doc.setFont("courier", "normal");
+                doc.text("CLINICAL DIGITAL TOOLKIT | ENTERPRISE EDITION", 12, 26);
+
+                // Fake Barcode
+                drawBarcode(w - 52, 16, 40, 8);
+
+                // Meta Parameters
+                doc.setFontSize(12);
+                doc.setFont("helvetica", "bold");
+                doc.text(title.toUpperCase(), w - 12, 32, { align: "right" });
+                doc.setFontSize(7);
+                doc.setFont("courier", "normal");
+                doc.text(`DATE: ${new Date().toISOString().split('T')[0]} | REF: PX-${Math.floor(Math.random()*100000)}`, w - 12, 36, { align: "right" });
+                
+                doc.setLineWidth(0.3);
+                doc.line(12, 40, w - 12, 40);
+
+                let y = 48;
+
+                // Custom Render
+                if (opts.customRender) y = opts.customRender(doc, w, y);
+
+                // Strict Grid Table
+                if (opts.columns && opts.rows) {
+                    doc.autoTable({
+                        startY: y,
+                        head: [opts.columns],
+                        body: opts.rows,
+                        theme: 'grid',
+                        styles: { font: 'courier', fontSize: 8, textColor: cBlack, lineColor: cBlack, lineWidth: 0.2, cellPadding: 4 },
+                        headStyles: { fillColor: cLight, textColor: cBlack, fontStyle: 'bold' },
+                        alternateRowStyles: { fillColor: [252, 252, 252] }
+                    });
+                    y = doc.lastAutoTable.finalY + 12;
+                }
+
+                // Summary Block
+                if (opts.summary) {
+                    const blockW = 85;
+                    doc.setDrawColor(...cBlack);
+                    doc.setLineWidth(0.5);
+                    doc.rect(w - blockW - 12, y, blockW, opts.summary.length * 7 + 4);
+                    doc.setFontSize(8);
+                    opts.summary.forEach((item, index) => {
+                        doc.setFont("courier", item.bold ? "bold" : "normal");
+                        doc.text(item.k, w - blockW - 8, y + 6 + (index * 7));
+                        doc.text(item.v, w - 16, y + 6 + (index * 7), { align: "right" });
+                    });
+                }
+
+                // Footer
+                const pageTotal = doc.internal.getNumberOfPages();
+                for (let pageNum = 1; pageNum <= pageTotal; pageNum++) {
+                    doc.setPage(pageNum);
+                    doc.setDrawColor(...cBlack);
+                    doc.setLineWidth(0.5);
+                    doc.line(12, h - 14, w - 12, h - 14);
+                    doc.setFontSize(6);
+                    doc.text("STATUS: AUTHORIZED | SECURE LOCAL EXECUTION | WWW.PIIXEN.COM", 12, h - 10);
+                    doc.text(`PAGE [ ${pageNum} / ${pageTotal} ]`, w - 12, h - 10, { align: "right" });
+                }
+
+                doc.save(`PX_${title.replace(/\s+/g, '_').toUpperCase()}_${Date.now()}.pdf`);
+            }
+        };
+
+        const UI = {
+            card: (tool, delayClass = '') => {
+                if (!tool) return ''; // Failsafe
+                const isFav = appState.favs.includes(tool.id);
+                return `
+                    <div class="premium-card p-6 rounded-xl cursor-pointer flex flex-col justify-between h-full relative group animate-blur-reveal ${delayClass}" onclick="router.navigate('tool/${tool.id}')">
+                        <div>
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-10 h-10 rounded border border-zinc-800 bg-black flex items-center justify-center text-zinc-400 group-hover:bg-white group-hover:text-black transition-colors duration-300">
+                                    <i class="fas ${tool.icon} text-sm"></i>
+                                </div>
+                                <div class="flex gap-2 items-center">
+                                    <button onclick="UI.toggleFav('${tool.id}', event)" class="text-xs hover:text-white transition-colors">
+                                        <i class="${isFav ? 'fas fa-heart text-white' : 'far fa-heart text-zinc-600'}"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="text-base font-semibold text-white tracking-tight mb-2">${tool.title}</h3>
+                            <p class="text-xs text-zinc-500 leading-relaxed">${tool.desc}</p>
+                        </div>
+                        ${tool.hasPdf ? `<div class="mt-6 pt-4 border-t border-zinc-900"><span class="text-[9px] font-mono tracking-widest text-zinc-600 uppercase">PDF ENABLED</span></div>` : ''}
+                    </div>
+                `;
+            },
+            toggleFav: (id, ev) => {
+                ev.stopPropagation();
+                if (appState.favs.includes(id)) appState.favs = appState.favs.filter(x => x !== id);
+                else appState.favs.push(id);
+                localStorage.setItem('px_favs', JSON.stringify(appState.favs));
+                router.reload();
+            },
+            showToast: (msg) => {
+                const toast = document.createElement('div');
+                toast.className = 'fixed bottom-8 right-8 bg-white text-black px-5 py-3 rounded-md font-medium text-sm z-50 shadow-2xl animate-spring-up flex items-center gap-3';
+                toast.innerHTML = `<i class="fas fa-check-circle text-green-500"></i> ${msg}`;
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+            }
+        };
+
+        const router = {
+            current: 'home',
+            navigate: (path, subTarget = null) => {
+                router.current = path;
+                const root = document.getElementById('main-frame-root');
+                root.innerHTML = '';
+                
+                if(!subTarget) window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                if (path === 'home') {
+                    root.innerHTML = `
+                        <div class="py-16 md:py-24 text-center max-w-3xl mx-auto flex flex-col items-center animate-blur-reveal">
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-950 text-[10px] font-mono text-zinc-400 mb-8 tracking-widest uppercase">
+                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Client Sandbox Active
+                            </div>
+                            <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tighter leading-tight text-gradient">
+                                Uncompromising<br/>Digital Precision.
+                            </h1>
+                            <p class="text-sm md:text-base text-zinc-500 mb-10 max-w-xl leading-relaxed">
+                                25 zero-latency, enterprise-grade utility engines. Executing entirely within your local environment for absolute privacy and blistering performance.
+                            </p>
+                            <div class="flex gap-4">
+                                <button onclick="router.navigate('tools')" class="btn-primary">Initialize Directory</button>
+                                <button onclick="router.navigate('about')" class="btn-secondary">View Architecture</button>
+                            </div>
+                        </div>
+
+                        ${appState.recent.length ? `
+                        <div class="mb-16">
+                            <h2 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-6 border-b border-zinc-900 pb-2 animate-blur-reveal">Recent Executions</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${appState.recent.map((id, i) => UI.card(tools.find(t => t.id === id), `stagger-${i+1}`)).join('')}
+                            </div>
+                        </div>` : ''}
+
+                        <div>
+                            <h2 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-6 border-b border-zinc-900 pb-2 animate-blur-reveal">Infrastructure Domains</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-blur-reveal stagger-2">
+                                ${Object.values(categories).map(cat => `
+                                    <div class="p-6 border border-zinc-900 bg-zinc-950/40 rounded-xl cursor-pointer hover:bg-zinc-900 hover:border-zinc-700 transition-all group" onclick="router.navigate('tools', '${cat.id}')">
+                                        <i class="fas ${cat.icon} text-zinc-600 mb-4 text-xl group-hover:text-white transition-colors"></i>
+                                        <h3 class="text-white text-sm font-semibold mb-1">${cat.title}</h3>
+                                        <p class="text-[10px] font-mono text-zinc-500">${tools.filter(t => t.cat === cat.id).length} Engines</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (path === 'tools') {
+                    let html = `<div class="mb-12 animate-blur-reveal"><h1 class="text-3xl font-bold tracking-tight mb-2 text-white text-gradient">Platform Directory</h1><p class="text-zinc-500 text-xs font-mono tracking-widest uppercase">Select an engine to execute</p></div>`;
+                    Object.values(categories).forEach((cat, index) => {
+                        const items = tools.filter(t => t.cat === cat.id);
+                        if (items.length) {
+                            html += `
+                                <div id="cat-${cat.id}" class="mb-16 animate-blur-reveal stagger-${(index%4)+1} pt-4">
+                                    <h2 class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-6 border-b border-zinc-900 pb-2 flex items-center gap-2"><i class="fas ${cat.icon}"></i> ${cat.title}</h2>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">${items.map(t => UI.card(t)).join('')}</div>
+                                </div>
+                            `;
+                        }
+                    });
+                    root.innerHTML = html;
+
+                    if (subTarget) {
+                        setTimeout(() => {
+                            const el = document.getElementById('cat-' + subTarget);
+                            if(el) {
+                                const yOffset = -80;
+                                const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
+                                window.scrollTo({top: y, behavior: 'smooth'});
+                            }
+                        }, 100);
+                    }
+                }
+                else if (path.startsWith('tool/')) {
+                    const id = path.split('/')[1];
+                    const tool = tools.find(x => x.id === id);
+                    if (!tool) return router.navigate('home');
+                    
+                    // Save recent
+                    appState.recent = [id, ...appState.recent.filter(t => t !== id)].slice(0, 3);
+                    localStorage.setItem('px_recent', JSON.stringify(appState.recent));
+
+                    root.innerHTML = `
+                        <div class="max-w-4xl mx-auto animate-blur-reveal">
+                            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-900 pb-6">
+                                <div>
+                                    <button onclick="router.navigate('tools')" class="text-zinc-500 hover:text-white text-[10px] font-mono uppercase tracking-widest mb-4 transition-colors flex items-center gap-2"><i class="fas fa-arrow-left"></i> Directory Return</button>
+                                    <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-3"><i class="fas ${tool.icon} text-zinc-600"></i> ${tool.title}</h1>
+                                </div>
+                                ${tool.hasPdf ? `<button id="global-action-pdf" class="btn-primary text-xs py-2 px-4 shadow-lg"><i class="fas fa-file-pdf"></i> Compile Report</button>` : ''}
+                            </div>
+                            <div id="dynamic-tool-mount" class="premium-card p-6 md:p-10 rounded-2xl"></div>
+                        </div>
+                    `;
+                    if (Logic[id]) Logic[id](document.getElementById('dynamic-tool-mount'));
+                    else document.getElementById('dynamic-tool-mount').innerHTML = '<div class="text-center py-20 text-zinc-500 font-mono text-sm">MODULE INITIALIZATION ERROR.</div>';
+                }
+                else {
+                    const pageText = Docs[path] || Docs.about;
+                    root.innerHTML = `<div class="max-w-3xl mx-auto py-10 animate-blur-reveal prose prose-invert prose-p:text-zinc-400 prose-headings:text-white prose-headings:tracking-tight prose-li:text-zinc-400">${pageText}</div>`;
+                }
+            },
+            reload: () => router.navigate(router.current)
+        };
+
+        const Logic = {
+            
+            // 1. CGPA Calculator
+            'cgpa-calc': (el) => {
+                el.innerHTML = `
+                    <div id="semester-stack" class="space-y-4 mb-8"></div>
+                    <div class="flex justify-between items-center border-t border-zinc-900 pt-6">
+                        <button id="add-semester-btn" class="text-xs font-mono text-zinc-500 hover:text-white uppercase tracking-widest transition-colors"><i class="fas fa-plus mr-1"></i> Term</button>
+                        <div class="text-right">
+                            <div class="text-[10px] text-zinc-600 font-mono mb-1 tracking-widest uppercase">Cumulative CGPA</div>
+                            <div class="text-5xl font-bold tracking-tighter text-white" id="cgpa-val">0.00</div>
+                        </div>
+                    </div>
+                `;
+                let semesters = [{ credits: 0, gpa: 0 }];
+                const calc = () => {
+                    let totalC = 0, totalG = 0;
+                    document.querySelectorAll('.sem-row').forEach(row => {
+                        const c = parseFloat(row.querySelector('.sc').value) || 0;
+                        const g = parseFloat(row.querySelector('.sg').value) || 0;
+                        totalC += c; totalG += (c * g);
+                    });
+                    document.getElementById('cgpa-val').innerText = totalC > 0 ? (totalG / totalC).toFixed(2) : '0.00';
+                };
+                const render = () => {
+                    document.getElementById('semester-stack').innerHTML = semesters.map((s, i) => `
+                        <div class="sem-row flex gap-4 items-center bg-black p-4 rounded-lg border border-zinc-900">
+                            <div class="font-mono text-[10px] text-zinc-600 w-12 tracking-widest">T-0${i+1}</div>
+                            <input type="number" class="premium-input sc flex-1" placeholder="Credits" value="${s.credits||''}">
+                            <input type="number" class="premium-input sg flex-1" placeholder="GPA" value="${s.gpa||''}" step="0.01">
+                            <button class="text-zinc-700 hover:text-red-500 px-2 transition-colors" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                        </div>
+                    `).join('');
+                    document.querySelectorAll('.sc, .sg').forEach(inp => inp.addEventListener('input', calc));
+                };
+                document.getElementById('add-semester-btn').onclick = () => { semesters.push({ credits: 0, gpa: 0 }); render(); };
+                render();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const rows = Array.from(document.querySelectorAll('.sem-row')).map((r, i) => [`Term 0${i+1}`, r.querySelector('.sc').value||'0', r.querySelector('.sg').value||'0.00']);
+                    EnterprisePDF.export('CGPA Transcript', {
+                        columns: ["TERM REFERENCE", "CREDITS", "GPA COMPUTED"],
+                        rows: rows,
+                        summary: [{ k: "CUMULATIVE CGPA:", v: document.getElementById('cgpa-val').innerText, bold: true }]
+                    });
+                };
+            },
+
+            // 2. GPA Calculator
+            'gpa-calc': (el) => {
+                el.innerHTML = `
+                    <div id="course-stack" class="space-y-4 mb-8"></div>
+                    <div class="flex justify-between items-center border-t border-zinc-900 pt-6">
+                        <button id="add-course-btn" class="text-xs font-mono text-zinc-500 hover:text-white uppercase tracking-widest transition-colors"><i class="fas fa-plus mr-1"></i> Course</button>
+                        <div class="text-right">
+                            <div class="text-[10px] text-zinc-600 font-mono mb-1 tracking-widest uppercase">Term GPA</div>
+                            <div class="text-5xl font-bold tracking-tighter text-white" id="term-gpa-val">0.00</div>
+                        </div>
+                    </div>
+                `;
+                let courses = [{ credits: 0, gradePoints: 0 }];
+                const calc = () => {
+                    let totalC = 0, totalG = 0;
+                    document.querySelectorAll('.crs-row').forEach(row => {
+                        const c = parseFloat(row.querySelector('.cc').value) || 0;
+                        const p = parseFloat(row.querySelector('.cp').value) || 0;
+                        totalC += c; totalG += (c * p);
+                    });
+                    document.getElementById('term-gpa-val').innerText = totalC > 0 ? (totalG / totalC).toFixed(2) : '0.00';
+                };
+                const render = () => {
+                    document.getElementById('course-stack').innerHTML = courses.map((c, i) => `
+                        <div class="crs-row flex gap-4 items-center bg-black p-4 rounded-lg border border-zinc-900">
+                            <input type="text" class="premium-input flex-2" placeholder="Course Name">
+                            <input type="number" class="premium-input cc flex-1" placeholder="Credits" value="${c.credits||''}">
+                            <input type="number" class="premium-input cp flex-1" placeholder="Points" value="${c.gradePoints||''}" step="0.01">
+                            <button class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                        </div>
+                    `).join('');
+                    document.querySelectorAll('.cc, .cp').forEach(inp => inp.addEventListener('input', calc));
+                };
+                document.getElementById('add-course-btn').onclick = () => { courses.push({ credits: 0, gradePoints: 0 }); render(); };
+                render();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const rows = Array.from(document.querySelectorAll('.crs-row')).map((r, i) => [r.querySelector('input[type="text"]').value || `Course 0${i+1}`, r.querySelector('.cc').value||'0', r.querySelector('.cp').value||'0.00']);
+                    EnterprisePDF.export('Term GPA Report', {
+                        columns: ["COURSE IDENTIFIER", "CREDITS", "POINTS"],
+                        rows: rows,
+                        summary: [{ k: "COMPUTED GPA:", v: document.getElementById('term-gpa-val').innerText, bold: true }]
+                    });
+                };
+            },
+
+            // 3. Attendance Calculator
+            'attendance-calc': (el) => {
+                el.innerHTML = `
+                    <div class="max-w-md mx-auto space-y-6">
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Classes Logged</label><input type="number" id="at-held" class="premium-input text-2xl font-bold py-4 text-center" value="0"></div>
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Classes Attended</label><input type="number" id="at-attended" class="premium-input text-2xl font-bold py-4 text-center" value="0"></div>
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Secure Threshold %</label><input type="number" id="at-target" class="premium-input text-2xl font-bold py-4 text-center border-zinc-700" value="75"></div>
+                        <button id="calc-at-btn" class="btn-primary w-full py-4 text-sm mt-4">Compile Analysis</button>
+                        
+                        <div id="at-analysis-panel" class="hidden pt-8 border-t border-zinc-900 mt-8 text-center animate-blur-reveal">
+                            <div class="text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Current Ratio</div>
+                            <div id="at-ratio-output" class="text-6xl font-bold text-white mb-4 tracking-tighter">0.00%</div>
+                            <div id="at-statement" class="text-sm text-zinc-400 p-4 bg-zinc-900 rounded-lg border border-zinc-800"></div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('calc-at-btn').onclick = () => {
+                    const held = parseFloat(document.getElementById('at-held').value) || 0;
+                    const attended = parseFloat(document.getElementById('at-attended').value) || 0;
+                    const target = parseFloat(document.getElementById('at-target').value) || 0;
+                    if (!held || attended > held) { UI.showToast("Invalid parameters"); return; }
+
+                    const ratio = (attended / held) * 100;
+                    const out = document.getElementById('at-ratio-output');
+                    out.innerText = ratio.toFixed(2) + '%';
+                    out.className = `text-6xl font-bold mb-4 tracking-tighter ${ratio >= target ? 'text-white' : 'text-red-500'}`;
+                    
+                    let statement = '';
+                    if (ratio >= target) {
+                        let missCount = 0;
+                        while ((attended / (held + missCount + 1)) * 100 >= target) missCount++;
+                        statement = `Threshold secure. You may skip the next <span class="text-white font-bold">${missCount}</span> classes.`;
+                    } else {
+                        let req = 0;
+                        while (((attended + req) / (held + req)) * 100 < target) req++;
+                        statement = `Deficit detected. Must attend next <span class="text-white font-bold">${req}</span> consecutive classes.`;
+                    }
+                    document.getElementById('at-statement').innerHTML = statement;
+                    document.getElementById('at-analysis-panel').classList.remove('hidden');
+                };
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Attendance Compliance', {
+                        columns: ["SPECIFICATION", "VALUE"],
+                        rows: [
+                            ["Classes Logged", document.getElementById('at-held').value],
+                            ["Classes Attended", document.getElementById('at-attended').value],
+                            ["Current Ratio", document.getElementById('at-ratio-output').innerText],
+                            ["Threshold Target", document.getElementById('at-target').value + '%']
+                        ],
+                        summary: [{ k: "ANALYSIS:", v: document.getElementById('at-statement').innerText.replace(/<[^>]*>?/gm, ''), bold: true }]
+                    });
+                };
+            },
+
+            // 4. Grade Calculator
+            'grade-calc': (el) => {
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="col-span-2 space-y-4">
+                            <div class="flex text-[10px] font-mono text-zinc-600 px-2 tracking-widest uppercase">
+                                <div class="flex-2 w-full">Assessment Name</div>
+                                <div class="flex-1 text-center w-32">Score %</div>
+                                <div class="flex-1 text-center w-32">Weight %</div>
+                                <div class="w-8"></div>
+                            </div>
+                            <div id="grade-rows-stack" class="space-y-3"></div>
+                            <button id="add-grade-row" class="mt-4 text-xs font-mono text-zinc-500 hover:text-white uppercase tracking-widest transition-colors"><i class="fas fa-plus mr-1"></i> Add Block</button>
+                        </div>
+                        <div class="bg-black border border-zinc-900 rounded-xl p-8 flex flex-col justify-center text-center sticky top-24 h-64">
+                            <div class="text-[10px] font-mono text-zinc-600 tracking-widest uppercase mb-3">Projected Grade</div>
+                            <div id="predicted-grade" class="text-5xl font-bold text-white tracking-tighter">0.00%</div>
+                            <div id="grade-warn" class="text-[10px] text-red-500 mt-4 font-mono hidden">WEIGHTS EXCEED 100%</div>
+                        </div>
+                    </div>
+                `;
+                let grades = [{ n: 'Midterm', s: 80, w: 30 }, { n: 'Final', s: 90, w: 40 }];
+                const calc = () => {
+                    let score = 0, weight = 0;
+                    document.querySelectorAll('.gr-row').forEach(row => {
+                        const s = parseFloat(row.querySelector('.gs').value) || 0;
+                        const w = parseFloat(row.querySelector('.gw').value) || 0;
+                        score += (s * (w / 100)); weight += w;
+                    });
+                    document.getElementById('predicted-grade').innerText = score.toFixed(2) + '%';
+                    document.getElementById('grade-warn').style.display = weight > 100 ? 'block' : 'none';
+                };
+                const render = () => {
+                    document.getElementById('grade-rows-stack').innerHTML = grades.map(g => `
+                        <div class="gr-row flex gap-3 items-center bg-zinc-950 p-3 rounded-lg border border-zinc-800">
+                            <input type="text" class="premium-input gn flex-2" placeholder="Task Name" value="${g.n}">
+                            <input type="number" class="premium-input gs flex-1 text-center" placeholder="0" value="${g.s}">
+                            <input type="number" class="premium-input gw flex-1 text-center" placeholder="0" value="${g.w}">
+                            <button class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                        </div>
+                    `).join('');
+                    document.querySelectorAll('.gs, .gw').forEach(i => i.addEventListener('input', calc));
+                    calc();
+                };
+                document.getElementById('add-grade-row').onclick = () => { grades.push({ n: '', s: 0, w: 0 }); render(); };
+                render();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const rows = Array.from(document.querySelectorAll('.gr-row')).map(r => [r.querySelector('.gn').value||'Task', r.querySelector('.gs').value+'%', r.querySelector('.gw').value+'%']);
+                    EnterprisePDF.export('Assessment Projection', {
+                        columns: ["ASSESSMENT BLOCK", "SCORE", "WEIGHT"],
+                        rows: rows,
+                        summary: [{ k: "PROJECTED TOTAL:", v: document.getElementById('predicted-grade').innerText, bold: true }]
+                    });
+                };
+            },
+
+            // 5. Percentage Calculator
+            'percentage-calc': (el) => {
+                el.innerHTML = `
+                    <div class="space-y-12 max-w-2xl mx-auto py-8">
+                        <div class="bg-black border border-zinc-900 p-8 rounded-xl flex flex-col md:flex-row items-center gap-6 justify-center">
+                            <div class="text-sm font-mono text-zinc-500">What is</div>
+                            <input type="number" id="pc-p1" class="premium-input w-24 text-center text-lg" placeholder="%">
+                            <div class="text-sm font-mono text-zinc-500">% of</div>
+                            <input type="number" id="pc-v1" class="premium-input w-32 text-center text-lg" placeholder="Value">
+                            <div class="text-sm font-mono text-zinc-500">=</div>
+                            <div id="pc-res1" class="text-3xl font-bold text-white tracking-tighter w-32 text-right">0.00</div>
+                        </div>
+                        <div class="bg-black border border-zinc-900 p-8 rounded-xl flex flex-col md:flex-row items-center gap-6 justify-center">
+                            <input type="number" id="pc-p2" class="premium-input w-32 text-center text-lg" placeholder="Val A">
+                            <div class="text-sm font-mono text-zinc-500">is what % of</div>
+                            <input type="number" id="pc-v2" class="premium-input w-32 text-center text-lg" placeholder="Val B">
+                            <div class="text-sm font-mono text-zinc-500">=</div>
+                            <div id="pc-res2" class="text-3xl font-bold text-white tracking-tighter w-32 text-right">0.00%</div>
+                        </div>
+                    </div>
+                `;
+                const r1 = () => {
+                    const p = parseFloat(document.getElementById('pc-p1').value) || 0;
+                    const v = parseFloat(document.getElementById('pc-v1').value) || 0;
+                    document.getElementById('pc-res1').innerText = ((p / 100) * v).toFixed(2);
+                };
+                const r2 = () => {
+                    const a = parseFloat(document.getElementById('pc-p2').value) || 0;
+                    const b = parseFloat(document.getElementById('pc-v2').value) || 0;
+                    document.getElementById('pc-res2').innerText = b !== 0 ? ((a / b) * 100).toFixed(2) + '%' : '0.00%';
+                };
+                document.getElementById('pc-p1').oninput = r1; document.getElementById('pc-v1').oninput = r1;
+                document.getElementById('pc-p2').oninput = r2; document.getElementById('pc-v2').oninput = r2;
+            },
+
+            // 6. Scientific Calculator
+            'scientific-calc': (el) => {
+                el.innerHTML = `
+                    <div class="max-w-sm mx-auto bg-black p-6 rounded-2xl border border-zinc-800 shadow-2xl">
+                        <input type="text" id="sc-screen" class="w-full bg-zinc-950 border border-zinc-900 text-right text-3xl font-mono tracking-widest mb-6 py-6 px-4 rounded text-white outline-none" readonly value="0">
+                        <div class="grid grid-cols-4 gap-3 text-sm font-medium">
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">C</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">sin</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">cos</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">tan</button>
+                            
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">ln</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">log</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">^</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">/</button>
+                            
+                            <button class="btn-secondary sc-btn border-zinc-800">7</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">8</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">9</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">*</button>
+                            
+                            <button class="btn-secondary sc-btn border-zinc-800">4</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">5</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">6</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">-</button>
+                            
+                            <button class="btn-secondary sc-btn border-zinc-800">1</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">2</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">3</button>
+                            <button class="btn-secondary sc-btn bg-zinc-900 hover:bg-zinc-800 border-none">+</button>
+                            
+                            <button class="btn-secondary sc-btn border-zinc-800">0</button>
+                            <button class="btn-secondary sc-btn border-zinc-800">.</button>
+                            <button class="btn-primary sc-btn col-span-2">=</button>
+                        </div>
+                    </div>
+                `;
+                const scr = document.getElementById('sc-screen');
+                document.querySelectorAll('.sc-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        const v = btn.innerText;
+                        if (v === 'C') scr.value = '0';
+                        else if (v === '=') {
+                            try {
+                                let expr = scr.value.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos')
+                                                    .replace(/tan/g, 'Math.tan').replace(/log/g, 'Math.log10')
+                                                    .replace(/ln/g, 'Math.log').replace(/\^/g, '**');
+                                scr.value = eval(expr);
+                            } catch(e) { scr.value = 'ERROR'; }
+                        } else {
+                            if (scr.value === '0' || scr.value === 'ERROR') scr.value = v;
+                            else scr.value += v;
+                        }
+                    };
+                });
+            },
+
+            // 7. Study Planner
+            'study-planner': (el) => {
+                el.innerHTML = `
+                    <div class="flex gap-3 mb-8">
+                        <input type="text" id="std-task" class="premium-input flex-1 py-4 text-base" placeholder="Define a curriculum objective...">
+                        <button id="add-std" class="btn-primary px-8"><i class="fas fa-arrow-right"></i></button>
+                    </div>
+                    <div id="std-board" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-black border border-zinc-900 rounded-xl p-5">
+                            <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-4 border-b border-zinc-900 pb-2">Pending</h3>
+                            <div class="space-y-3" id="std-p"></div>
+                        </div>
+                        <div class="bg-black border border-zinc-900 rounded-xl p-5">
+                            <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-4 border-b border-zinc-900 pb-2 text-white">Active</h3>
+                            <div class="space-y-3" id="std-a"></div>
+                        </div>
+                        <div class="bg-black border border-zinc-900 rounded-xl p-5 opacity-70">
+                            <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-4 border-b border-zinc-900 pb-2">Resolved</h3>
+                            <div class="space-y-3" id="std-r"></div>
+                        </div>
+                    </div>
+                `;
+                let tasks = JSON.parse(localStorage.getItem('px_study_v2') || '[]');
+                const save = () => localStorage.setItem('px_study_v2', JSON.stringify(tasks));
+                
+                const render = () => {
+                    const p = document.getElementById('std-p'); const a = document.getElementById('std-a'); const r = document.getElementById('std-r');
+                    p.innerHTML = ''; a.innerHTML = ''; r.innerHTML = '';
+                    tasks.forEach((t, i) => {
+                        const c = document.createElement('div');
+                        c.className = 'p-4 bg-zinc-950 rounded-lg border border-zinc-800 text-sm flex justify-between items-start group shadow-md';
+                        c.innerHTML = `
+                            <span class="text-white flex-1 pr-2 leading-snug">${t.title}</span>
+                            <div class="flex gap-1 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="Logic._spShift(${i}, -1)" class="text-zinc-600 hover:text-white"><i class="fas fa-chevron-left text-[10px]"></i></button>
+                                <button onclick="Logic._spShift(${i}, 1)" class="text-zinc-600 hover:text-white"><i class="fas fa-chevron-right text-[10px]"></i></button>
+                                <button onclick="Logic._spDel(${i})" class="text-zinc-600 hover:text-red-500 pl-2"><i class="fas fa-times text-[10px]"></i></button>
+                            </div>
+                        `;
+                        if (t.s === 'p') p.appendChild(c); else if (t.s === 'a') a.appendChild(c); else r.appendChild(c);
+                    });
+                };
+                
+                document.getElementById('add-std').onclick = () => {
+                    const v = document.getElementById('std-task').value.trim();
+                    if (v) { tasks.push({ title: v, s: 'p' }); document.getElementById('std-task').value = ''; save(); render(); }
+                };
+                document.getElementById('std-task').onkeypress = (e) => { if(e.key === 'Enter') document.getElementById('add-std').click(); }
+
+                Logic._spShift = (i, dir) => {
+                    const states = ['p', 'a', 'r'];
+                    let cI = states.indexOf(tasks[i].s);
+                    if (dir === -1 && cI > 0) cI--; if (dir === 1 && cI < 2) cI++;
+                    tasks[i].s = states[cI]; save(); render();
+                };
+                Logic._spDel = (i) => { tasks.splice(i, 1); save(); render(); };
+                render();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Kanban Task Protocol', {
+                        columns: ["OBJECTIVE STATEMENT", "STATE"],
+                        rows: tasks.map(t => [t.title, t.s === 'p' ? 'PENDING' : t.s === 'a' ? 'ACTIVE' : 'RESOLVED'])
+                    });
+                };
+            },
+
+            // 8. Routine Planner
+            'routine-planner': (el) => {
+                el.innerHTML = `
+                    <div class="overflow-x-auto border border-zinc-900 rounded-xl shadow-2xl">
+                        <table class="w-full text-sm text-left border-collapse table-matrix bg-black" id="routine-time-table">
+                            <thead>
+                                <tr class="bg-zinc-950 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-zinc-900">
+                                    <th class="p-4 w-24 border-r border-zinc-900 text-center">Time</th>
+                                    <th class="p-4 border-r border-zinc-900 text-center">Mon</th><th class="p-4 border-r border-zinc-900 text-center">Tue</th>
+                                    <th class="p-4 border-r border-zinc-900 text-center">Wed</th><th class="p-4 border-r border-zinc-900 text-center">Thu</th>
+                                    <th class="p-4 border-r border-zinc-900 text-center">Fri</th><th class="p-4 border-r border-zinc-900 text-center text-zinc-700">Sat</th>
+                                    <th class="p-4 text-center text-zinc-700">Sun</th>
+                                </tr>
+                            </thead>
+                            <tbody id="routine-matrix-body"></tbody>
+                        </table>
+                    </div>
+                `;
+                const slots = ["08:00 AM", "10:00 AM", "12:00 PM", "02:00 PM", "04:00 PM", "06:00 PM"];
+                const data = JSON.parse(localStorage.getItem('px_rout_v2') || '{}');
+                slots.forEach((s, r) => {
+                    let tr = document.createElement('tr'); tr.className = 'border-b border-zinc-900';
+                    let h = `<td class="p-4 font-mono text-zinc-600 bg-zinc-950/50 border-r border-zinc-900 text-[10px] text-center tracking-widest">${s}</td>`;
+                    for (let c = 0; c < 7; c++) {
+                        const id = `c_${r}_${c}`;
+                        h += `<td class="p-0 border-r border-zinc-900"><div class="matrix-cell h-full flex items-center justify-center text-center p-2 text-white hover:bg-zinc-900/30 transition-colors cursor-text text-xs leading-relaxed" contenteditable="true" data-id="${id}">${data[id]||''}</div></td>`;
+                    }
+                    tr.innerHTML = h; document.getElementById('routine-matrix-body').appendChild(tr);
+                });
+
+                document.getElementById('routine-matrix-body').addEventListener('input', e => {
+                    if (e.target.dataset.id) { data[e.target.dataset.id] = e.target.innerText; localStorage.setItem('px_rout_v2', JSON.stringify(data)); }
+                });
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const rows = slots.map((s, r) => [s, ...Array.from({ length: 7 }).map((_, c) => data[`c_${r}_${c}`] || '')]);
+                    EnterprisePDF.export('Weekly Routine Matrix', { layout: 'l', columns: ["TIME", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"], rows: rows });
+                };
+            },
+
+            // 9. JSON Formatter
+            'json-formatter': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[500px]">
+                        <textarea id="jf-in" class="premium-input font-mono text-xs resize-none h-full bg-black border-zinc-800 p-6" placeholder='{"raw": "payload"}'></textarea>
+                        <textarea id="jf-out" class="premium-input font-mono text-xs resize-none h-full bg-zinc-950 p-6" readonly placeholder="Output buffer..."></textarea>
+                    </div>
+                    <div class="flex gap-4 mt-6">
+                        <button id="jf-fmt" class="btn-primary"><i class="fas fa-align-left mr-2"></i> Beautify</button>
+                        <button id="jf-min" class="btn-secondary"><i class="fas fa-compress-alt mr-2"></i> Minify</button>
+                        <button id="jf-copy" class="btn-secondary ml-auto"><i class="fas fa-copy"></i></button>
+                    </div>
+                `;
+                const run = (min) => {
+                    try {
+                        const o = document.getElementById('jf-out');
+                        o.value = JSON.stringify(JSON.parse(document.getElementById('jf-in').value), null, min ? 0 : 4);
+                        o.style.borderColor = '#2A2A2A'; o.style.color = '#fff';
+                    } catch(e) {
+                        const o = document.getElementById('jf-out');
+                        o.value = `ERR_PARSE: ${e.message}`; o.style.borderColor = '#ef4444'; o.style.color = '#ef4444';
+                    }
+                };
+                document.getElementById('jf-fmt').onclick = () => run(false);
+                document.getElementById('jf-min').onclick = () => run(true);
+                document.getElementById('jf-copy').onclick = () => { navigator.clipboard.writeText(document.getElementById('jf-out').value); UI.showToast("Buffer Copied"); };
+            },
+
+            // 10. Base64 Cipher
+            'base64-tool': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-[300px]">
+                        <textarea id="b6-in" class="premium-input font-mono text-xs resize-none h-full p-6 bg-black" placeholder="String or Base64..."></textarea>
+                        <textarea id="b6-out" class="premium-input font-mono text-xs resize-none h-full p-6 bg-zinc-950" readonly placeholder="Result..."></textarea>
+                    </div>
+                    <div class="flex gap-4 mt-6 justify-center">
+                        <button id="b6-e" class="btn-primary w-40"><i class="fas fa-lock mr-2"></i> Encode</button>
+                        <button id="b6-d" class="btn-secondary w-40"><i class="fas fa-unlock mr-2"></i> Decode</button>
+                    </div>
+                `;
+                document.getElementById('b6-e').onclick = () => { try { document.getElementById('b6-out').value = btoa(document.getElementById('b6-in').value); } catch(e) { document.getElementById('b6-out').value = "ERR_ENCODE"; } };
+                document.getElementById('b6-d').onclick = () => { try { document.getElementById('b6-out').value = atob(document.getElementById('b6-in').value); } catch(e) { document.getElementById('b6-out').value = "ERR_DECODE"; } };
+            },
+
+            // 11. URL Encode / Decode
+            'url-tool': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-[300px]">
+                        <textarea id="ur-in" class="premium-input font-mono text-xs resize-none h-full p-6 bg-black" placeholder="Raw URL params..."></textarea>
+                        <textarea id="ur-out" class="premium-input font-mono text-xs resize-none h-full p-6 bg-zinc-950" readonly></textarea>
+                    </div>
+                    <div class="flex gap-4 mt-6 justify-center">
+                        <button id="ur-e" class="btn-primary w-40">URI Encode</button>
+                        <button id="ur-d" class="btn-secondary w-40">URI Decode</button>
+                    </div>
+                `;
+                document.getElementById('ur-e').onclick = () => document.getElementById('ur-out').value = encodeURIComponent(document.getElementById('ur-in').value);
+                document.getElementById('ur-d').onclick = () => { try { document.getElementById('ur-out').value = decodeURIComponent(document.getElementById('ur-in').value); } catch(e) { document.getElementById('ur-out').value = "ERR_DECODE"; } };
+            },
+
+            // 12. Regex Tester
+            'regex-tester': (c) => {
+                c.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-5 gap-4">
+                            <div class="col-span-4"><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Expression</label><input type="text" id="rg-ex" class="premium-input font-mono text-sm py-4" value="[a-zA-Z]+"></div>
+                            <div class="col-span-1"><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Flags</label><input type="text" id="rg-fl" class="premium-input font-mono text-sm py-4 text-center" value="g"></div>
+                        </div>
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Target String</label><textarea id="rg-st" class="premium-input font-mono text-sm h-32 p-4" placeholder="Test data..."></textarea></div>
+                        <div class="p-6 bg-black border border-zinc-900 rounded-xl min-h-[100px]"><label class="block text-[10px] font-mono text-zinc-600 mb-4 uppercase tracking-widest">Rendered Matches</label><div id="rg-out" class="text-white whitespace-pre-wrap font-mono text-sm leading-loose"></div></div>
+                    </div>
+                `;
+                const run = () => {
+                    const ex = document.getElementById('rg-ex').value, fl = document.getElementById('rg-fl').value, st = document.getElementById('rg-st').value, out = document.getElementById('rg-out');
+                    if (!ex || !st) { out.innerHTML = ''; return; }
+                    try { out.innerHTML = st.replace(new RegExp(ex, fl), m => `<span class="bg-white text-black px-1.5 py-0.5 rounded-sm font-bold shadow-sm">${m}</span>`); } catch(e) { out.innerHTML = `<span class="text-red-500">${e.message}</span>`; }
+                };
+                document.getElementById('rg-ex').oninput = run; document.getElementById('rg-fl').oninput = run; document.getElementById('rg-st').oninput = run;
+            },
+
+            // 13. UUID Generator
+            'uuid-gen': (c) => {
+                c.innerHTML = `
+                    <div class="max-w-md mx-auto text-center space-y-8 py-10">
+                        <textarea id="uu-out" class="w-full bg-black border border-zinc-800 text-zinc-300 text-center text-sm font-mono py-8 rounded-xl outline-none resize-none h-48 leading-loose tracking-widest" readonly></textarea>
+                        <div class="flex justify-center gap-4">
+                            <button id="uu-g" class="btn-primary py-3 px-8 shadow-xl">Synthesize V4</button>
+                            <button id="uu-c" class="btn-secondary py-3 px-6"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                `;
+                const gen = () => document.getElementById('uu-out').value = Array.from({length: 4}).map(() => crypto.randomUUID()).join('\n');
+                document.getElementById('uu-g').onclick = gen;
+                document.getElementById('uu-c').onclick = () => { navigator.clipboard.writeText(document.getElementById('uu-out').value); UI.showToast("Block Copied"); };
+                gen();
+            },
+
+            // 14. Password Generator
+            'password-gen': (c) => {
+                c.innerHTML = `
+                    <div class="max-w-xl mx-auto space-y-8">
+                        <div class="relative">
+                            <input type="text" id="pw-o" class="w-full bg-black border border-zinc-800 text-white text-center text-3xl font-mono py-8 rounded-xl tracking-widest outline-none shadow-2xl" readonly>
+                            <button id="pw-c" class="absolute right-6 top-9 text-zinc-600 hover:text-white transition-colors"><i class="fas fa-copy text-xl"></i></button>
+                        </div>
+                        <div class="space-y-6 bg-black p-8 rounded-xl border border-zinc-900">
+                            <div>
+                                <div class="flex justify-between mb-4 text-[10px] font-mono tracking-widest text-zinc-500 uppercase"><span>Entropy Depth</span><span id="pw-lv" class="text-white">16</span></div>
+                                <input type="range" id="pw-l" min="8" max="128" value="16" class="w-full accent-white h-1 bg-zinc-800 appearance-none rounded">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-zinc-400 font-mono">
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="pw-u" checked class="accent-white w-4 h-4 bg-zinc-900 border-none"> [A-Z] Upper</label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="pw-lw" checked class="accent-white w-4 h-4 bg-zinc-900 border-none"> [a-z] Lower</label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="pw-n" checked class="accent-white w-4 h-4 bg-zinc-900 border-none"> [0-9] Numeric</label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="pw-s" checked class="accent-white w-4 h-4 bg-zinc-900 border-none"> [!@#] Symbol</label>
+                            </div>
+                        </div>
+                        <button id="pw-g" class="btn-primary w-full py-4 text-base tracking-wide">Generate Key</button>
+                    </div>
+                `;
+                const gen = () => {
+                    const l=document.getElementById('pw-l').value; document.getElementById('pw-lv').innerText = l;
+                    let ch = '';
+                    if(document.getElementById('pw-u').checked) ch += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                    if(document.getElementById('pw-lw').checked) ch += 'abcdefghijklmnopqrstuvwxyz';
+                    if(document.getElementById('pw-n').checked) ch += '0123456789';
+                    if(document.getElementById('pw-s').checked) ch += '!@#$%^&*()_+~|{}[];:?><,./';
+                    if(!ch) { document.getElementById('pw-o').value = 'ERR_NO_SET'; return; }
+                    let p = ''; for(let i=0; i<l; i++) p += ch[Math.floor(Math.random() * ch.length)];
+                    document.getElementById('pw-o').value = p;
+                };
+                document.getElementById('pw-g').onclick = gen; document.getElementById('pw-l').oninput = gen;
+                document.getElementById('pw-c').onclick = () => { navigator.clipboard.writeText(document.getElementById('pw-o').value); UI.showToast("Key Copied"); };
+                gen();
+            },
+
+            // 15. Password Evaluator
+            'password-strength': (c) => {
+                c.innerHTML = `
+                    <div class="max-w-md mx-auto space-y-8 py-8">
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Input Passphrase</label><input type="password" id="ps-i" class="premium-input font-mono text-xl py-4 text-center tracking-widest" placeholder="•••••••••••••••"></div>
+                        <div class="p-6 bg-black border border-zinc-900 rounded-xl space-y-4">
+                            <div class="flex justify-between text-[10px] font-mono tracking-widest uppercase"><span class="text-zinc-600">Metric Grade</span><span id="ps-m" class="font-bold text-white">NONE</span></div>
+                            <div class="h-1.5 w-full bg-zinc-900 rounded overflow-hidden"><div id="ps-b" class="h-full bg-zinc-800 transition-all duration-500 w-0"></div></div>
+                            <div class="text-[10px] font-mono text-zinc-500 leading-relaxed pt-2" id="ps-s">Awaiting input stream to calculate entropy density.</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('ps-i').oninput = (e) => {
+                    const v = e.target.value; let sc = 0;
+                    if(v.length >= 8) sc++; if(v.length >= 14) sc++; if(/[A-Z]/.test(v)) sc++; if(/[0-9]/.test(v)) sc++; if(/[^a-zA-Z0-9]/.test(v)) sc++;
+                    const grades = ["WEAK", "WEAK", "MODERATE", "STRONG", "ENTERPRISE", "MILITARY"];
+                    const b = document.getElementById('ps-b');
+                    b.style.width = (sc/5)*100 + '%';
+                    b.className = `h-full transition-all duration-500 ${sc <= 2 ? 'bg-red-500' : sc === 3 ? 'bg-yellow-500' : 'bg-green-500'}`;
+                    document.getElementById('ps-m').innerText = v ? grades[sc] : 'NONE';
+                    document.getElementById('ps-s').innerText = v ? `String length: ${v.length}. Calculated entropy conditions met: ${sc}/5.` : 'Awaiting input stream...';
+                };
+            },
+
+            // 16. Timestamp Converter
+            'timestamp-conv': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="p-8 bg-black border border-zinc-900 rounded-2xl space-y-6">
+                            <label class="block text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Epoch Payload</label>
+                            <input type="number" id="tc-e" class="premium-input font-mono text-lg py-3 text-center" value="${Math.floor(Date.now()/1000)}">
+                            <button id="tc-to-d" class="btn-primary w-full py-3">Resolve Date</button>
+                            <div id="tc-rd" class="text-sm font-mono text-white text-center min-h-[20px] tracking-wider"></div>
+                        </div>
+                        <div class="p-8 bg-black border border-zinc-900 rounded-2xl space-y-6">
+                            <label class="block text-[10px] font-mono text-zinc-600 uppercase tracking-widest">ISO Date String</label>
+                            <input type="text" id="tc-d" class="premium-input font-mono text-sm py-3 text-center" placeholder="YYYY-MM-DDTHH:MM:SS">
+                            <button id="tc-to-e" class="btn-primary w-full py-3">Extract Epoch</button>
+                            <div id="tc-re" class="text-sm font-mono text-white text-center min-h-[20px] tracking-wider"></div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('tc-to-d').onclick = () => document.getElementById('tc-rd').innerText = new Date(parseInt(document.getElementById('tc-e').value)*1000).toISOString();
+                document.getElementById('tc-to-e').onclick = () => { const p = Date.parse(document.getElementById('tc-d').value); document.getElementById('tc-re').innerText = isNaN(p) ? 'ERR_INVALID_DATE' : Math.floor(p/1000); };
+            },
+
+            // 17. QR Synthesizer
+            'qr-generator': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                        <div class="space-y-6">
+                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Target Payload</label><textarea id="q-in" class="premium-input h-32 p-4 text-sm" placeholder="https://www.piixen.com"></textarea></div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Foreground</label><input type="color" id="q-f" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#000000"></div>
+                                <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Background</label><input type="color" id="q-b" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#ffffff"></div>
+                            </div>
+                            <button id="q-g" class="btn-primary w-full py-3 shadow-lg">Compile Matrix</button>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-white p-6 rounded-2xl shadow-2xl min-h-[240px] min-w-[240px] flex items-center justify-center border border-zinc-200" id="q-out"></div>
+                            <button id="q-png" class="mt-8 text-xs font-mono tracking-widest uppercase text-zinc-400 hover:text-white transition-colors border-b border-zinc-800 pb-1 hover:border-white"><i class="fas fa-download mr-2"></i> Download Image Asset</button>
+                        </div>
+                    </div>
+                `;
+                const run = () => {
+                    const txt = document.getElementById('q-in').value || 'https://www.piixen.com';
+                    document.getElementById('q-out').innerHTML = '';
+                    new QRCode(document.getElementById('q-out'), { text: txt, width: 200, height: 200, colorDark: document.getElementById('q-f').value, colorLight: document.getElementById('q-b').value, correctLevel: QRCode.CorrectLevel.H });
+                };
+                document.getElementById('q-g').onclick = run; run();
+                document.getElementById('q-png').onclick = () => { const i = document.querySelector('#q-out img'); if(i) { const a = document.createElement('a'); a.href = i.src; a.download = 'PX_QR.png'; a.click(); } };
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const img = document.querySelector('#q-out img');
+                    if(!img) return;
+                    EnterprisePDF.export('QR Barcode Asset', {
+                        customRender: (doc, w, y) => {
+                            doc.text("PAYLOAD CONFIGURATION:", 12, y);
+                            doc.setFont("courier", "normal");
+                            doc.text(doc.splitTextToSize(document.getElementById('q-in').value || 'https://www.piixen.com', w-24), 12, y+6);
+                            doc.addImage(img.src, 'PNG', w/2-40, y+20, 80, 80);
+                            return y + 110;
+                        }
+                    });
+                };
+            },
+
+            // 18. Color Palette
+            'color-palette': (c) => {
+                c.innerHTML = `
+                    <div id="p-blocks" class="flex h-56 rounded-2xl border border-zinc-800 overflow-hidden cursor-pointer mb-8 shadow-2xl"></div>
+                    <div class="text-center"><button id="p-g" class="btn-primary py-3 px-8 shadow-lg">Generate Harmony</button></div>
+                `;
+                let cols = [];
+                const gen = () => {
+                    cols = Array.from({length: 5}).map(() => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'));
+                    document.getElementById('p-blocks').innerHTML = cols.map(c => `<div class="flex-1 h-full flex items-end justify-center pb-6 transition-all hover:flex-[1.5]" style="background:${c}"><span class="bg-black text-white px-3 py-1.5 rounded-md font-mono text-xs tracking-widest shadow-xl">${c.toUpperCase()}</span></div>`).join('');
+                };
+                document.getElementById('p-g').onclick = gen;
+                document.getElementById('p-blocks').onclick = () => { navigator.clipboard.writeText(cols.join(', ')); UI.showToast("Signatures Copied"); };
+                gen();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Color Swatch Data', { columns: ["HEX SIGNATURE", "TYPE"], rows: cols.map(c => [c.toUpperCase(), "Primary Block"]) });
+                };
+            },
+
+            // 19. Gradient Generator
+            'gradient-gen': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div class="space-y-6">
+                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Color Origin</label><input type="color" id="g-a" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#111111"></div>
+                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Color Terminus</label><input type="color" id="g-b" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#ffffff"></div>
+                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-4 uppercase tracking-widest flex justify-between"><span>Vector Angle</span><span id="g-av" class="text-white">90&deg;</span></label><input type="range" id="g-d" min="0" max="360" value="90" class="w-full accent-white h-1 bg-zinc-800 appearance-none rounded"></div>
+                        </div>
+                        <div class="flex flex-col gap-6">
+                            <div id="g-out" class="flex-1 rounded-2xl border border-zinc-800 min-h-[180px] shadow-2xl"></div>
+                            <textarea id="g-css" class="premium-input font-mono text-[10px] tracking-widest h-16 resize-none bg-black text-center pt-5" readonly></textarea>
+                        </div>
+                    </div>
+                `;
+                const run = () => {
+                    const a = document.getElementById('g-a').value, b = document.getElementById('g-b').value, d = document.getElementById('g-d').value;
+                    document.getElementById('g-av').innerHTML = `${d}&deg;`;
+                    const css = `linear-gradient(${d}deg, ${a} 0%, ${b} 100%)`;
+                    document.getElementById('g-out').style.background = css; document.getElementById('g-css').value = `background: ${css};`;
+                };
+                document.getElementById('g-a').oninput = run; document.getElementById('g-b').oninput = run; document.getElementById('g-d').oninput = run; run();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Linear Gradient Spec', {
+                        columns: ["PARAMETER", "VALUE"],
+                        rows: [ ["Origin Stop", document.getElementById('g-a').value], ["Terminus Stop", document.getElementById('g-b').value], ["Vector", document.getElementById('g-d').value + " deg"], ["CSS String", document.getElementById('g-css').value] ]
+                    });
+                };
+            },
+
+            // 20. Image Color Picker
+            'image-color': (c) => {
+                c.innerHTML = `
+                    <div class="space-y-8">
+                        <div class="border-2 border-dashed border-zinc-800 rounded-2xl p-8 text-center bg-black hover:bg-zinc-950 transition-colors cursor-pointer relative" id="ic-drop">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-zinc-600 mb-4"></i>
+                            <div class="text-sm font-medium text-white mb-1">Select Raster Asset</div>
+                            <div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">PNG, JPG formats</div>
+                            <input type="file" id="ic-in" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                            <div class="bg-black border border-zinc-800 rounded-xl p-4 flex justify-center min-h-[200px]"><canvas id="ic-c" class="max-w-full max-h-[250px] hidden rounded"></canvas></div>
+                            <div id="ic-list" class="space-y-3 font-mono text-sm tracking-widest text-zinc-500">Awaiting asset analysis...</div>
+                        </div>
+                    </div>
+                `;
+                let cols = [];
+                document.getElementById('ic-in').onchange = (e) => {
+                    const r = new FileReader();
+                    r.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const c = document.getElementById('ic-c'); c.classList.remove('hidden');
+                            c.width = img.width; c.height = img.height;
+                            const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+                            const qs = [ {x: img.width*0.25, y: img.height*0.25}, {x: img.width*0.75, y: img.height*0.25}, {x: img.width*0.5, y: img.height*0.5}, {x: img.width*0.25, y: img.height*0.75}, {x: img.width*0.75, y: img.height*0.75} ];
+                            cols = qs.map(q => { const p = ctx.getImageData(q.x, q.y, 1, 1).data; return '#' + [p[0], p[1], p[2]].map(x => x.toString(16).padStart(2, '0')).join(''); });
+                            document.getElementById('ic-list').innerHTML = cols.map(c => `<div class="flex items-center gap-4 bg-zinc-950 p-3 rounded border border-zinc-900"><div class="w-6 h-6 rounded shadow-sm border border-zinc-700" style="background:${c}"></div><span class="text-white">${c.toUpperCase()}</span></div>`).join('');
+                        };
+                        img.src = ev.target.result;
+                    };
+                    if(e.target.files[0]) r.readAsDataURL(e.target.files[0]);
+                };
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    if(!cols.length) return UI.showToast("Upload an image first.");
+                    EnterprisePDF.export('Raster Signature Extract', { columns: ["SAMPLE INDEX", "HEX CODE"], rows: cols.map((c, i) => [`Point 0${i+1}`, c.toUpperCase()]) });
+                };
+            },
+
+            // 21. Invoice Generator
+            'invoice-gen': (c) => {
+                c.innerHTML = `
+                    <div class="bg-black border border-zinc-800 p-8 md:p-12 rounded-2xl shadow-2xl max-w-4xl mx-auto">
+                        <div class="flex flex-col md:flex-row justify-between border-b border-zinc-800 pb-8 mb-8 gap-6">
+                            <div><h2 class="text-3xl font-bold tracking-tighter text-white mb-2">COMMERCIAL INVOICE</h2><input type="text" id="i-no" class="bg-transparent border-b border-zinc-800 font-mono text-sm text-zinc-400 outline-none focus:border-white transition-colors w-32 pb-1" value="INV-0001"></div>
+                            <div class="md:text-right"><input type="date" id="i-dt" class="bg-transparent border-b border-zinc-800 font-mono text-sm text-zinc-400 outline-none focus:border-white transition-colors pb-1"></div>
+                        </div>
+                        <div class="flex flex-col md:flex-row justify-between gap-8 mb-12 text-sm">
+                            <div class="flex-1"><label class="block text-[10px] font-mono text-zinc-600 mb-3 uppercase tracking-widest">Issuer Identity</label><textarea id="i-f" class="w-full h-24 bg-zinc-950 border border-zinc-800 rounded p-4 text-zinc-300 outline-none resize-none focus:border-zinc-500 leading-relaxed" placeholder="Issuer Name\nAddress Line"></textarea></div>
+                            <div class="flex-1"><label class="block text-[10px] font-mono text-zinc-600 mb-3 uppercase tracking-widest">Client Identity</label><textarea id="i-t" class="w-full h-24 bg-zinc-950 border border-zinc-800 rounded p-4 text-zinc-300 outline-none resize-none focus:border-zinc-500 leading-relaxed" placeholder="Client Name\nAddress Line"></textarea></div>
+                        </div>
+                        <table class="w-full text-sm border-collapse mb-6">
+                            <thead><tr class="border-b border-zinc-800 text-left"><th class="pb-4 font-mono text-[10px] text-zinc-600 uppercase tracking-widest">Description</th><th class="pb-4 w-20 text-right font-mono text-[10px] text-zinc-600 uppercase tracking-widest">Qty</th><th class="pb-4 w-28 text-right font-mono text-[10px] text-zinc-600 uppercase tracking-widest">Rate</th><th class="pb-4 w-32 text-right font-mono text-[10px] text-zinc-600 uppercase tracking-widest">Amount</th></tr></thead>
+                            <tbody id="i-items"></tbody>
+                        </table>
+                        <button id="i-add" class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 hover:text-white transition-colors mb-12"><i class="fas fa-plus mr-2"></i> Append Line</button>
+                        <div class="flex justify-end border-t border-zinc-800 pt-8">
+                            <div class="w-72 space-y-4">
+                                <div class="flex justify-between text-sm"><span class="font-mono text-zinc-500 tracking-widest uppercase text-[10px] pt-1">Subtotal</span><span id="i-s" class="font-mono text-white">$0.00</span></div>
+                                <div class="flex justify-between items-center text-sm"><span class="font-mono text-zinc-500 tracking-widest uppercase text-[10px]">Tax Ratio (%)</span><input type="number" id="i-tx" class="bg-zinc-950 border border-zinc-800 w-20 text-right font-mono text-white p-1 rounded outline-none" value="0"></div>
+                                <div class="flex justify-between pt-4 border-t border-zinc-800 mt-4"><span class="font-bold text-white tracking-widest text-sm">TOTAL DUE</span><span id="i-tot" class="font-mono text-xl font-bold text-white tracking-tighter">$0.00</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                const tbody = document.getElementById('i-items');
+                const calc = () => {
+                    let sub = 0;
+                    document.querySelectorAll('.i-row').forEach(tr => {
+                        const q = parseFloat(tr.querySelector('.q').value) || 0;
+                        const r = parseFloat(tr.querySelector('.r').value) || 0;
+                        const a = q * r;
+                        tr.querySelector('.a').innerText = '$' + a.toFixed(2); sub += a;
+                    });
+                    document.getElementById('i-s').innerText = '$' + sub.toFixed(2);
+                    const tax = parseFloat(document.getElementById('i-tx').value) || 0;
+                    document.getElementById('i-tot').innerText = '$' + (sub + (sub * (tax / 100))).toFixed(2);
+                };
+                const addR = () => {
+                    const tr = document.createElement('tr'); tr.className = 'i-row border-b border-zinc-900';
+                    tr.innerHTML = `
+                        <td class="py-4"><input type="text" class="w-full bg-transparent outline-none text-white text-sm" placeholder="Service item..."></td>
+                        <td class="py-4"><input type="number" class="q w-full bg-transparent outline-none text-right font-mono text-zinc-300" value="1" min="1"></td>
+                        <td class="py-4"><input type="number" class="r w-full bg-transparent outline-none text-right font-mono text-zinc-300" value="0.00"></td>
+                        <td class="py-4 text-right a font-mono text-white">$0.00</td>
+                    `;
+                    tr.querySelectorAll('input').forEach(i => i.oninput = calc); tbody.appendChild(tr); calc();
+                };
+                document.getElementById('i-add').onclick = addR; document.getElementById('i-tx').oninput = calc; addR(); document.getElementById('i-dt').valueAsDate = new Date();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const rows = Array.from(document.querySelectorAll('.i-row')).map(tr => [tr.querySelector('td input').value || 'Service', tr.querySelector('.q').value, '$'+parseFloat(tr.querySelector('.r').value||0).toFixed(2), tr.querySelector('.a').innerText]);
+                    EnterprisePDF.export(`INVOICE ${document.getElementById('i-no').value}`, {
+                        customRender: (doc, w, y) => {
+                            doc.setFontSize(9); doc.setFont("helvetica", "bold");
+                            doc.text("ISSUER CONFIG:", 12, y); doc.text("CLIENT CONFIG:", w/2, y);
+                            doc.setFontSize(8); doc.setFont("courier", "normal"); 
+                            doc.text(doc.splitTextToSize(document.getElementById('i-f').value || '-', (w/2)-20), 12, y + 5);
+                            doc.text(doc.splitTextToSize(document.getElementById('i-t').value || '-', (w/2)-20), w/2, y + 5);
+                            return y + 35;
+                        },
+                        columns: ["DESCRIPTION", "QTY", "RATE", "AMOUNT"], rows: rows,
+                        summary: [
+                            { k: "SUBTOTAL:", v: document.getElementById('i-s').innerText },
+                            { k: `TAX (${document.getElementById('i-tx').value}%):`, v: '$'+(parseFloat(document.getElementById('i-tot').innerText.substring(1)) - parseFloat(document.getElementById('i-s').innerText.substring(1))).toFixed(2) },
+                            { k: "NET TOTAL:", v: document.getElementById('i-tot').innerText, bold: true }
+                        ]
+                    });
+                };
+            },
+
+            // 22. Quote Generator
+            'quote-gen': (c) => {
+                c.innerHTML = `
+                    <div class="max-w-3xl mx-auto space-y-8">
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Proposal Title</label><input type="text" id="qt-t" class="premium-input py-4 text-lg font-medium" value="Digital Infrastructure Overhaul"></div>
+                        <div class="bg-black p-6 rounded-xl border border-zinc-800">
+                            <div class="flex text-[10px] font-mono text-zinc-600 mb-4 uppercase tracking-widest px-2"><div class="flex-1">Phase / Objective</div><div class="w-32 text-right">Cost Estimation</div><div class="w-8"></div></div>
+                            <div id="qt-lines" class="space-y-2"></div>
+                            <button id="qt-add" class="mt-4 text-[10px] font-mono text-zinc-500 hover:text-white uppercase tracking-widest transition-colors"><i class="fas fa-plus mr-1"></i> Add Phase</button>
+                        </div>
+                        <div class="flex justify-end p-6 bg-zinc-950 rounded-xl border border-zinc-900"><div class="text-right"><div class="text-[10px] font-mono text-zinc-600 mb-1 uppercase tracking-widest">Total Projection</div><div id="qt-tot" class="text-4xl font-bold text-white tracking-tighter">$0.00</div></div></div>
+                    </div>
+                `;
+                const run = () => {
+                    let t = 0; document.querySelectorAll('.qt-row').forEach(r => t += parseFloat(r.querySelector('.c').value) || 0);
+                    document.getElementById('qt-tot').innerText = '$' + t.toFixed(2);
+                };
+                const add = () => {
+                    const d = document.createElement('div'); d.className = 'qt-row flex gap-4 items-center';
+                    d.innerHTML = `<input type="text" class="premium-input flex-1 bg-zinc-950 text-sm" placeholder="e.g. Discovery Phase"><input type="number" class="premium-input w-32 bg-zinc-950 text-right font-mono text-sm c" placeholder="0.00"><button class="text-zinc-700 hover:text-red-500" onclick="this.parentElement.remove(); run()"><i class="fas fa-times"></i></button>`;
+                    d.querySelector('.c').addEventListener('input', run); document.getElementById('qt-lines').appendChild(d);
+                };
+                document.getElementById('qt-add').onclick = add; add(); add();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const rows = Array.from(document.querySelectorAll('.qt-row')).map(r => [r.querySelector('input[type="text"]').value || 'Phase', '$'+parseFloat(r.querySelector('.c').value||0).toFixed(2)]);
+                    EnterprisePDF.export('Proposal Estimate', {
+                        customRender: (doc, w, y) => { doc.setFontSize(8); doc.setFont("helvetica", "bold"); doc.text("SCOPE:", 12, y); doc.setFont("courier", "normal"); doc.text(document.getElementById('qt-t').value, 12, y+5); return y+15; },
+                        columns: ["DELIVERABLE OBJECTIVE", "BUDGET ALLOCATION"], rows: rows, summary: [{ k: "NET PROJECTION:", v: document.getElementById('qt-tot').innerText, bold: true }]
+                    });
+                };
+            },
+
+            // 23. Expense Tracker
+            'expense-tracker': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        <div class="col-span-2 space-y-6">
+                            <div class="flex gap-4"><input type="text" id="ex-d" class="premium-input flex-2 py-4" placeholder="Outflow description..."><input type="number" id="ex-c" class="premium-input flex-1 py-4 font-mono text-right" placeholder="0.00"><button id="ex-add" class="btn-primary px-6"><i class="fas fa-plus"></i></button></div>
+                            <div id="ex-list" class="space-y-3"></div>
+                        </div>
+                        <div class="bg-black border border-zinc-900 rounded-2xl p-8 flex flex-col justify-center text-center h-48 sticky top-24 shadow-2xl">
+                            <div class="text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Total Outflows</div>
+                            <div id="ex-tot" class="text-4xl font-bold text-white tracking-tighter">$0.00</div>
+                        </div>
+                    </div>
+                `;
+                let items = [];
+                const render = () => {
+                    const l = document.getElementById('ex-list'); l.innerHTML = ''; let t = 0;
+                    items.forEach((x, i) => {
+                        t += x.c;
+                        const d = document.createElement('div'); d.className = 'flex justify-between items-center p-4 bg-zinc-950 border border-zinc-800 rounded-xl';
+                        d.innerHTML = `<span class="text-white text-sm font-medium">${x.d}</span><div class="flex items-center gap-6"><span class="font-mono text-zinc-400 text-sm">$${x.c.toFixed(2)}</span><button class="text-zinc-700 hover:text-red-500" onclick="Logic._exD(${i})"><i class="fas fa-times"></i></button></div>`;
+                        l.appendChild(d);
+                    });
+                    document.getElementById('ex-tot').innerText = '$' + t.toFixed(2);
+                };
+                document.getElementById('ex-add').onclick = () => { const d = document.getElementById('ex-d').value.trim(), c = parseFloat(document.getElementById('ex-c').value); if(d && c) { items.push({d, c}); document.getElementById('ex-d').value = ''; document.getElementById('ex-c').value = ''; render(); } };
+                Logic._exD = (i) => { items.splice(i, 1); render(); };
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Expense Audit', { columns: ["EXPENDITURE SIGNATURE", "OUTFLOW"], rows: items.map(x => [x.d, '$'+x.c.toFixed(2)]), summary: [{ k: "TOTAL BALANCE DEBITS:", v: document.getElementById('ex-tot').innerText, bold: true }] });
+                };
+            },
+
+            // 24. Markdown Editor
+            'markdown-editor': (c) => {
+                c.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-[600px]">
+                        <textarea id="m-in" class="premium-input font-mono text-sm resize-none h-full bg-black border-zinc-800 p-6 leading-relaxed" placeholder="# Documentation Workspace"></textarea>
+                        <div id="m-out" class="p-8 rounded-2xl border border-zinc-900 bg-zinc-950 overflow-y-auto max-w-none text-sm prose prose-invert prose-p:text-zinc-400 prose-headings:text-white prose-headings:tracking-tight shadow-inner"></div>
+                    </div>
+                `;
+                const run = () => document.getElementById('m-out').innerHTML = marked.parse(document.getElementById('m-in').value);
+                document.getElementById('m-in').oninput = run;
+                document.getElementById('m-in').value = "# System Specification\n\n- Zero latency architecture.\n- Pure **client-side** execution.\n\n### Features\n1. Secure compilation\n2. Abstract design mapping"; run();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Compiled Document', { customRender: (doc, w, y) => { doc.setFont("courier", "normal"); doc.setFontSize(8); const lines = doc.splitTextToSize(document.getElementById('m-in').value, w - 24); doc.text(lines, 12, y); return y + (lines.length * 4) + 10; } });
+                };
+            },
+
+            // 25. Notes Editor
+            'notes-editor': (c) => {
+                c.innerHTML = `
+                    <div class="space-y-6 max-w-4xl mx-auto">
+                        <textarea id="n-in" class="premium-input font-mono text-sm h-[500px] bg-black border-zinc-800 p-8 leading-loose tracking-wide resize-none shadow-xl" placeholder="Initialize secure drafting..."></textarea>
+                        <div class="flex justify-between items-center px-2 border-t border-zinc-900 pt-4">
+                            <span id="n-m" class="text-[10px] font-mono text-zinc-600 tracking-widest uppercase">WORDS: 0 | CHARACTERS: 0</span>
+                            <span class="text-[10px] font-mono text-green-600 tracking-widest uppercase"><i class="fas fa-circle text-[8px] mr-1"></i> Autosave Active</span>
+                        </div>
+                    </div>
+                `;
+                const area = document.getElementById('n-in');
+                area.value = localStorage.getItem('px_notes_v2') || '';
+                const run = () => {
+                    const txt = area.value;
+                    document.getElementById('n-m').innerText = `WORDS: ${txt.trim() === "" ? 0 : txt.trim().split(/\s+/).length} | CHARACTERS: ${txt.length}`;
+                    localStorage.setItem('px_notes_v2', txt);
+                };
+                area.oninput = run; run();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    EnterprisePDF.export('Draft Document Note', { customRender: (doc, w, y) => { doc.setFont("courier", "normal"); doc.setFontSize(9); const lines = doc.splitTextToSize(area.value, w - 24); doc.text(lines, 12, y); return y + (lines.length * 5) + 10; } });
+                };
+            }
+        };
+
+        const Docs = {
+            about: `
+                <div class="border-b border-zinc-900 pb-8 mb-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-zinc-900 text-[10px] font-mono text-white tracking-widest uppercase mb-6">
+                        <i class="fas fa-microchip"></i> System Architecture
+                    </div>
+                    <h1 class="text-5xl font-bold mb-6 tracking-tighter text-white">Engineering Standard.</h1>
+                    <p class="text-lg leading-relaxed text-zinc-400"><strong>Piixen Studio</strong> represents a paradigm shift in web utilities. Engineered for the demanding professional, it operates strictly on zero-latency, edge-capable infrastructure. Owned and maintained by <strong>Piixen BD Agency</strong>.</p>
+                </div>
+                
+                <h2 class="text-2xl font-bold mt-12 mb-4 text-white">Zero-Server Computation Model</h2>
+                <p class="leading-relaxed mb-6 text-zinc-400">Standard SaaS tools rely on backend processing, exposing data to transit vulnerabilities and latency. Piixen Studio compiles, processes, and encrypts strictly within your browser's local execution context. <strong>No data transmission. Absolute operational privacy.</strong></p>
+                
+                <h2 class="text-2xl font-bold mt-12 mb-4 text-white">Clinical Aesthetics</h2>
+                <p class="leading-relaxed mb-8 text-zinc-400">We reject generic templates. This environment utilizes strict typographic alignments, physics-based spatial animations, and absolute monochrome palettes designed to reduce cognitive friction and emulate a billion-dollar enterprise terminal.</p>
+                
+                <div class="mt-12 p-8 border border-zinc-900 bg-black rounded-xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-zinc-900 rounded-full blur-3xl group-hover:bg-zinc-800 transition-colors opacity-50"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <p class="font-mono text-[10px] tracking-widest uppercase text-zinc-500 mb-2">Developed By</p>
+                            <p class="text-white font-medium text-xl">Ishraq Ahmed</p>
+                            <a href="https://www.ishraq.piixen.com" target="_blank" class="text-zinc-500 hover:text-white transition-colors text-sm font-mono mt-1 inline-block">www.ishraq.piixen.com</a>
+                        </div>
+                        <a href="https://www.supportkori.com/ishraq" target="_blank" class="bg-white text-black px-6 py-3 rounded-md font-semibold text-sm hover:bg-zinc-200 transition-colors flex items-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                            <i class="fas fa-coffee"></i> Support the Architect
+                        </a>
+                    </div>
+                </div>
+            `,
+            privacy: `<h1 class="text-4xl font-bold mb-8">Privacy Doctrine</h1><p>Effective: January 2026</p><p class="mt-6">This platform employs a <strong>Data Isolation Protocol</strong>. All tool inputs are held volatilely in active memory and destroyed upon session end, unless explicit local caching is utilized. We deploy zero telemetry tracking for user inputs.</p>`,
+            terms: `<h1 class="text-4xl font-bold mb-8">Terms of Infrastructure</h1><p>By executing any module within Piixen Studio, you accept the following terms:</p><ul class="mt-6 space-y-4"><li><strong>1. Scope of Use:</strong> As-is basis for professional execution. Automated API scraping of our local logic is a violation.</li><li><strong>2. Liability:</strong> Financial modules (Invoices) and calculations are estimates and do not override certified accounting software.</li></ul>`,
+            copyright: `<h1 class="text-4xl font-bold mb-8">Intellectual Property</h1><p>The visual framework, compilation algorithms, and Piixen Studio branding are the protected property of <strong>Piixen BD</strong>. Official PDF documents bear an embedded watermark to verify cryptographic generation origin.</p>`,
+            disclaimer: `<h1 class="text-4xl font-bold mb-8">System Disclaimer</h1><p>Tools are for educational and utility deployment. Academic calculators are structural estimates, not institutional guarantees.</p>`,
+            cookies: `<h1 class="text-4xl font-bold mb-8">Cookie Protocol</h1><p>We utilize localized browser storage (` + "`localStorage`" + `) strictly for session preservation (e.g., Matrix states, Notes). We do not deploy external profiling cookies.</p>`
+        };
+
+        window.onload = () => {
+            const setupSearch = (inputId, resultsBoxId) => {
+                const searchInp = document.getElementById(inputId);
+                const resultsDiv = document.getElementById(resultsBoxId);
+                
+                if(!searchInp || !resultsDiv) return;
+
+                searchInp.addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    if(term.length < 2) { resultsDiv.classList.add('hidden'); return; }
+                    
+                    const matches = tools.filter(t => t.title.toLowerCase().includes(term) || t.desc.toLowerCase().includes(term) || t.cat.includes(term));
+                    
+                    if(matches.length > 0) {
+                        resultsDiv.innerHTML = matches.map(t => `
+                            <div class="p-4 hover:bg-zinc-900 cursor-pointer border-b border-zinc-900 flex items-center gap-4 transition-colors" onclick="document.getElementById('${resultsBoxId}').classList.add('hidden'); router.navigate('tool/${t.id}')">
+                                <div class="w-8 h-8 rounded bg-black border border-zinc-800 flex items-center justify-center text-zinc-500"><i class="fas ${t.icon} text-xs"></i></div>
+                                <div><div class="font-medium text-white text-sm">${t.title}</div><div class="text-[9px] font-mono uppercase tracking-widest text-zinc-600">${categories[t.cat]?.title || 'Tool'}</div></div>
+                            </div>
+                        `).join('');
+                        resultsDiv.classList.remove('hidden');
+                    } else {
+                        resultsDiv.innerHTML = '<div class="p-4 text-center text-zinc-600 font-mono text-[10px] uppercase tracking-widest">No matching engines</div>';
+                        resultsDiv.classList.remove('hidden');
+                    }
+                });
+                
+                document.addEventListener('click', (e) => {
+                    if(!searchInp.contains(e.target) && !resultsDiv.contains(e.target)) resultsDiv.classList.add('hidden');
+                });
+            };
+
+            setupSearch('tool-search', 'search-results-box');
+            
+            // CRITICAL FIX: Initialize platform routing!
+            router.navigate('home');
+        };
+
+    </script>
