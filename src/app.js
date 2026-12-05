@@ -15,6 +15,8 @@
             { id: 'scientific-calc', cat: 'student', title: 'Scientific Calculator', icon: 'fa-square-root-variable', desc: 'Mathematical compiler with trigonometry, logarithms, and powers.', hasPdf: false },
             { id: 'study-planner', cat: 'student', title: 'Kanban Planner', icon: 'fa-list-check', desc: 'Organize study lists, curriculum task status, and milestone timelines.', hasPdf: true },
             { id: 'routine-planner', cat: 'student', title: 'Routine Matrix', icon: 'fa-table-cells', desc: 'Tabular time routing framework with automatic browser caching.', hasPdf: true },
+            { id: 'pomodoro-timer', cat: 'student', title: 'Pomodoro Focus Timer', icon: 'fa-clock', desc: 'Stay focused with timed work sessions and short breaks.', hasPdf: false },
+            { id: 'unit-converter', cat: 'student', title: 'Unit Converter', icon: 'fa-ruler', desc: 'Convert length, weight, temperature and volume instantly.', hasPdf: false },
             
             // Developer
             { id: 'json-formatter', cat: 'developer', title: 'JSON Validator', icon: 'fa-code', desc: 'Parse, validate, clean, and minify raw payload structures.' },
@@ -25,6 +27,7 @@
             { id: 'password-gen', cat: 'developer', title: 'High-Entropy Keygen', icon: 'fa-key', desc: 'Symmetrical entropy mapping to build bulletproof passwords.' },
             { id: 'password-strength', cat: 'developer', title: 'Entropy Evaluator', icon: 'fa-bolt', desc: 'Evaluate entropy density, characters composition, and crack complexity.' },
             { id: 'timestamp-conv', cat: 'developer', title: 'Epoch Translator', icon: 'fa-clock', desc: 'Convert UNIX epoch intervals to human dates and vice versa.' },
+            { id: 'word-counter', cat: 'developer', title: 'Word Counter', icon: 'fa-font', desc: 'Count words, characters, sentences and reading time for any text.', hasPdf: true },
 
             // Designer
             { id: 'qr-generator', cat: 'designer', title: 'QR Synthesizer', icon: 'fa-qrcode', desc: 'Compile parameters and URLs into secure visual barcodes.', hasPdf: true },
@@ -37,7 +40,8 @@
             { id: 'quote-gen', cat: 'freelancer', title: 'Proposal Estimator', icon: 'fa-file-signature', desc: 'Prepare budget estimates, client proposals, and term requirements.', hasPdf: true },
             { id: 'expense-tracker', cat: 'freelancer', title: 'Expense Mapping', icon: 'fa-wallet', desc: 'Map operational costs, category ratios, and balance sheets.', hasPdf: true },
             { id: 'markdown-editor', cat: 'freelancer', title: 'Markdown Workspace', icon: 'fa-markdown', desc: 'Live workspace rendering markdown layout sheets directly.', hasPdf: true },
-            { id: 'notes-editor', cat: 'freelancer', title: 'Secure Documents', icon: 'fa-file-lines', desc: 'Auto-saving local document suite with precise printed layouts.', hasPdf: true }
+            { id: 'notes-editor', cat: 'freelancer', title: 'Secure Documents', icon: 'fa-file-lines', desc: 'Auto-saving local document suite with precise printed layouts.', hasPdf: true },
+            { id: 'emi-calculator', cat: 'freelancer', title: 'EMI Calculator', icon: 'fa-money-bill-trend-up', desc: 'Calculate monthly EMI, total payment and total interest for any loan.', hasPdf: true }
         ];
 
         let appState = {
@@ -242,7 +246,7 @@
                                 Uncompromising<br/>Digital Precision.
                             </h1>
                             <p class="text-sm md:text-base text-zinc-500 mb-10 max-w-xl leading-relaxed">
-                                25 zero-latency, enterprise-grade utility engines. Executing entirely within your local environment for absolute privacy and blistering performance.
+                                29 zero-latency, enterprise-grade utility engines. Executing entirely within your local environment for absolute privacy and blistering performance.
                             </p>
                             <div class="flex gap-4">
                                 <button onclick="router.navigate('tools')" class="btn-primary">Initialize Directory</button>
@@ -1444,6 +1448,265 @@
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
                     EnterprisePDF.export('Draft Document Note', { customRender: (doc, w, y) => { doc.setFont("courier", "normal"); doc.setFontSize(9); const lines = doc.splitTextToSize(area.value, w - 24); doc.text(lines, 12, y); return y + (lines.length * 5) + 10; } });
+                };
+            },
+
+            // 26. Pomodoro Focus Timer
+            'pomodoro-timer': (el) => {
+                if (window.__pxPomo) { clearInterval(window.__pxPomo); window.__pxPomo = null; }
+                el.innerHTML = `
+                    <div class="space-y-8 max-w-2xl mx-auto py-4 text-center">
+                        <div>
+                            <div id="pomo-mode" class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-4">Focus Session</div>
+                            <div id="pomo-time" class="text-7xl font-bold tracking-tighter text-white">25:00</div>
+                            <div class="mt-6 h-2 bg-zinc-900 rounded-full overflow-hidden max-w-md mx-auto"><div id="pomo-bar" class="h-full bg-white rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                            <div>
+                                <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Work (min)</div>
+                                <input type="number" id="pomo-work" class="premium-input text-center" value="25" min="1" max="180">
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Break (min)</div>
+                                <input type="number" id="pomo-break" class="premium-input text-center" value="5" min="1" max="60">
+                            </div>
+                        </div>
+                        <div class="flex gap-4 justify-center">
+                            <button id="pomo-toggle" class="btn-primary px-8"><i class="fas fa-play"></i> Start</button>
+                            <button id="pomo-reset" class="btn-secondary px-8"><i class="fas fa-rotate-left"></i> Reset</button>
+                        </div>
+                        <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Completed Focus Cycles: <span id="pomo-cycles" class="text-white">0</span></div>
+                    </div>
+                `;
+                let mode = 'work';
+                let total = 25 * 60;
+                let remaining = total;
+                let cycles = 0;
+                let running = false;
+                const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+                const paint = () => {
+                    const t = document.getElementById('pomo-time');
+                    if (!t) { if (window.__pxPomo) { clearInterval(window.__pxPomo); window.__pxPomo = null; } return; }
+                    t.innerText = fmt(remaining);
+                    document.getElementById('pomo-mode').innerText = mode === 'work' ? 'Focus Session' : 'Short Break';
+                    document.getElementById('pomo-bar').style.width = (total > 0 ? ((total - remaining) / total) * 100 : 0) + '%';
+                    document.getElementById('pomo-cycles').innerText = cycles;
+                };
+                const switchMode = () => {
+                    if (mode === 'work') {
+                        cycles++;
+                        mode = 'break';
+                        total = (parseInt(document.getElementById('pomo-break').value) || 5) * 60;
+                        UI.showToast('Focus session complete. Break time.');
+                    } else {
+                        mode = 'work';
+                        total = (parseInt(document.getElementById('pomo-work').value) || 25) * 60;
+                        UI.showToast('Break over. Focus time.');
+                    }
+                    remaining = total;
+                    paint();
+                };
+                const tick = () => {
+                    remaining--;
+                    if (remaining <= 0) { switchMode(); return; }
+                    paint();
+                };
+                const toggleBtn = document.getElementById('pomo-toggle');
+                toggleBtn.onclick = () => {
+                    running = !running;
+                    if (running) {
+                        total = (mode === 'work' ? (parseInt(document.getElementById('pomo-work').value) || 25) : (parseInt(document.getElementById('pomo-break').value) || 5)) * 60;
+                        if (remaining > total) remaining = total;
+                        window.__pxPomo = setInterval(tick, 1000);
+                        toggleBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                    } else {
+                        clearInterval(window.__pxPomo); window.__pxPomo = null;
+                        toggleBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+                    }
+                };
+                document.getElementById('pomo-reset').onclick = () => {
+                    clearInterval(window.__pxPomo); window.__pxPomo = null;
+                    running = false; mode = 'work'; cycles = 0;
+                    total = (parseInt(document.getElementById('pomo-work').value) || 25) * 60;
+                    remaining = total;
+                    toggleBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                    paint();
+                };
+                document.getElementById('pomo-work').onchange = () => { if (!running && mode === 'work') { total = (parseInt(document.getElementById('pomo-work').value) || 25) * 60; remaining = total; paint(); } };
+                document.getElementById('pomo-break').onchange = () => { if (!running && mode === 'break') { total = (parseInt(document.getElementById('pomo-break').value) || 5) * 60; remaining = total; paint(); } };
+                paint();
+            },
+
+            // 27. Unit Converter
+            'unit-converter': (el) => {
+                const UNITS = {
+                    length: { label: 'Length', units: { m: ['Meters', 1], km: ['Kilometers', 1000], cm: ['Centimeters', 0.01], mm: ['Millimeters', 0.001], mi: ['Miles', 1609.344], yd: ['Yards', 0.9144], ft: ['Feet', 0.3048], in: ['Inches', 0.0254] } },
+                    weight: { label: 'Weight', units: { g: ['Grams', 1], kg: ['Kilograms', 1000], mg: ['Milligrams', 0.001], t: ['Tonnes', 1000000], lb: ['Pounds', 453.59237], oz: ['Ounces', 28.349523125] } },
+                    temperature: { label: 'Temperature', units: { c: ['Celsius', 0], f: ['Fahrenheit', 0], k: ['Kelvin', 0] } },
+                    volume: { label: 'Volume', units: { l: ['Liters', 1], ml: ['Milliliters', 0.001], m3: ['Cubic Meters', 1000], gal: ['Gallons (US)', 3.785411784], cup: ['Cups (US)', 0.2365882365], floz: ['Fluid Ounces (US)', 0.0295735295625] } }
+                };
+                el.innerHTML = `
+                    <div class="space-y-8 max-w-2xl mx-auto py-4">
+                        <div class="flex flex-wrap gap-2 justify-center" id="uc-cats"></div>
+                        <div class="bg-black border border-zinc-900 p-8 rounded-xl space-y-6">
+                            <div class="flex flex-col md:flex-row gap-4 items-center justify-center">
+                                <input type="number" id="uc-val" class="premium-input text-center text-lg" placeholder="Value" value="1">
+                                <select id="uc-from" class="premium-input md:w-48"></select>
+                                <div class="text-zinc-500 font-mono text-sm">=</div>
+                                <select id="uc-to" class="premium-input md:w-48"></select>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-[10px] text-zinc-600 font-mono mb-1 tracking-widest uppercase">Converted Result</div>
+                                <div id="uc-res" class="text-4xl font-bold text-white tracking-tighter">-</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                let cat = 'length';
+                const toBase = (v, u) => {
+                    if (cat === 'temperature') {
+                        if (u === 'c') return v;
+                        if (u === 'f') return (v - 32) * 5 / 9;
+                        return v - 273.15;
+                    }
+                    return v * UNITS[cat].units[u][1];
+                };
+                const fromBase = (v, u) => {
+                    if (cat === 'temperature') {
+                        if (u === 'c') return v;
+                        if (u === 'f') return (v * 9 / 5) + 32;
+                        return v + 273.15;
+                    }
+                    return v / UNITS[cat].units[u][1];
+                };
+                const fmtNum = (n) => {
+                    if (!isFinite(n)) return '-';
+                    const r = parseFloat(n.toFixed(6));
+                    return r.toLocaleString('en-US', { maximumFractionDigits: 6 });
+                };
+                const convert = () => {
+                    const v = parseFloat(document.getElementById('uc-val').value);
+                    const f = document.getElementById('uc-from').value;
+                    const t = document.getElementById('uc-to').value;
+                    if (isNaN(v)) { document.getElementById('uc-res').innerText = '-'; return; }
+                    document.getElementById('uc-res').innerText = fmtNum(fromBase(toBase(v, f), t)) + ' ' + UNITS[cat].units[t][0];
+                };
+                const renderCats = () => {
+                    document.getElementById('uc-cats').innerHTML = Object.keys(UNITS).map(k => `<button data-cat="${k}" class="uc-cat-btn ${k === cat ? 'btn-primary' : 'btn-secondary'} text-xs">${UNITS[k].label}</button>`).join('');
+                    document.querySelectorAll('.uc-cat-btn').forEach(b => b.onclick = () => { cat = b.dataset.cat; renderCats(); renderUnits(); convert(); });
+                };
+                const renderUnits = () => {
+                    const opts = Object.keys(UNITS[cat].units).map(k => `<option value="${k}">${UNITS[cat].units[k][0]}</option>`).join('');
+                    document.getElementById('uc-from').innerHTML = opts;
+                    document.getElementById('uc-to').innerHTML = opts;
+                    document.getElementById('uc-to').selectedIndex = 1;
+                };
+                document.getElementById('uc-val').oninput = convert;
+                document.getElementById('uc-from').onchange = convert;
+                document.getElementById('uc-to').onchange = convert;
+                renderCats(); renderUnits(); convert();
+            },
+
+            // 28. Word Counter
+            'word-counter': (el) => {
+                el.innerHTML = `
+                    <div class="space-y-6 max-w-4xl mx-auto">
+                        <textarea id="wc-in" class="premium-input font-mono text-sm h-[300px] bg-black border-zinc-800 p-8 leading-loose tracking-wide resize-none shadow-xl" placeholder="Paste or type your text here..."></textarea>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6 text-center"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Words</div><div id="wc-words" class="text-3xl font-bold text-white tracking-tighter">0</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6 text-center"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Characters</div><div id="wc-chars" class="text-3xl font-bold text-white tracking-tighter">0</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6 text-center"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Characters (no spaces)</div><div id="wc-chars-ns" class="text-3xl font-bold text-white tracking-tighter">0</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6 text-center"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Sentences</div><div id="wc-sent" class="text-3xl font-bold text-white tracking-tighter">0</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6 text-center"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Paragraphs</div><div id="wc-para" class="text-3xl font-bold text-white tracking-tighter">0</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6 text-center"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Reading Time</div><div id="wc-read" class="text-3xl font-bold text-white tracking-tighter">0 sec</div></div>
+                        </div>
+                    </div>
+                `;
+                const area = document.getElementById('wc-in');
+                const stats = () => {
+                    const txt = area.value;
+                    const words = txt.trim() === '' ? 0 : txt.trim().split(/\s+/).length;
+                    const chars = txt.length;
+                    const charsNs = txt.replace(/\s/g, '').length;
+                    const sentences = (txt.match(/[^.!?]+[.!?]+["')\]]*\s*/g) || []).length;
+                    const paras = txt.trim() === '' ? 0 : txt.split(/\n+/).filter(p => p.trim() !== '').length;
+                    const mins = words / 200;
+                    const read = words === 0 ? '0 sec' : (mins < 1 ? `${Math.ceil(mins * 60)} sec` : `${Math.floor(mins)} min ${Math.round((mins % 1) * 60)} sec`);
+                    document.getElementById('wc-words').innerText = words;
+                    document.getElementById('wc-chars').innerText = chars;
+                    document.getElementById('wc-chars-ns').innerText = charsNs;
+                    document.getElementById('wc-sent').innerText = sentences;
+                    document.getElementById('wc-para').innerText = paras;
+                    document.getElementById('wc-read').innerText = read;
+                    return { words, chars, charsNs, sentences, paras, read };
+                };
+                area.oninput = stats; stats();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const s = stats();
+                    EnterprisePDF.export('Word Count Report', {
+                        columns: ["METRIC", "VALUE"],
+                        rows: [["Words", String(s.words)], ["Characters (with spaces)", String(s.chars)], ["Characters (no spaces)", String(s.charsNs)], ["Sentences", String(s.sentences)], ["Paragraphs", String(s.paras)], ["Reading Time", s.read]],
+                        summary: [{ k: "TOTAL WORDS:", v: String(s.words), bold: true }]
+                    });
+                };
+            },
+
+            // 29. EMI Calculator
+            'emi-calculator': (el) => {
+                el.innerHTML = `
+                    <div class="space-y-8 max-w-2xl mx-auto py-4">
+                        <div class="bg-black border border-zinc-900 p-8 rounded-xl space-y-6">
+                            <div>
+                                <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Loan Amount (BDT)</div>
+                                <input type="number" id="emi-p" class="premium-input text-lg" placeholder="e.g. 500000" value="500000" min="0">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Annual Interest Rate (%)</div>
+                                    <input type="number" id="emi-r" class="premium-input text-lg" placeholder="e.g. 9.5" value="9.5" min="0" step="0.01">
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Tenure (Months)</div>
+                                    <input type="number" id="emi-n" class="premium-input text-lg" placeholder="e.g. 60" value="60" min="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Monthly EMI</div><div id="emi-val" class="text-3xl font-bold text-white tracking-tighter">৳0.00</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Total Payment</div><div id="emi-tot" class="text-3xl font-bold text-white tracking-tighter">৳0.00</div></div>
+                            <div class="bg-black border border-zinc-900 rounded-xl p-6"><div class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-2">Total Interest</div><div id="emi-int" class="text-3xl font-bold text-white tracking-tighter">৳0.00</div></div>
+                        </div>
+                    </div>
+                `;
+                const fmtBDT = (n) => '৳' + n.toFixed(2);
+                const calc = () => {
+                    const p = parseFloat(document.getElementById('emi-p').value) || 0;
+                    const annual = parseFloat(document.getElementById('emi-r').value) || 0;
+                    const n = parseInt(document.getElementById('emi-n').value) || 0;
+                    let emi = 0;
+                    if (n > 0) {
+                        const r = annual / 12 / 100;
+                        emi = r === 0 ? p / n : (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                    }
+                    const total = emi * n;
+                    document.getElementById('emi-val').innerText = fmtBDT(emi);
+                    document.getElementById('emi-tot').innerText = fmtBDT(total);
+                    document.getElementById('emi-int').innerText = fmtBDT(total - p);
+                    return { p, annual, n, emi, total };
+                };
+                ['emi-p', 'emi-r', 'emi-n'].forEach(id => document.getElementById(id).oninput = calc);
+                calc();
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    const s = calc();
+                    EnterprisePDF.export('EMI Calculation Report', {
+                        columns: ["PARAMETER", "VALUE"],
+                        rows: [["Loan Amount", fmtBDT(s.p)], ["Annual Interest Rate", s.annual.toFixed(2) + '%'], ["Tenure", s.n + ' months'], ["Monthly EMI", fmtBDT(s.emi)], ["Total Payment", fmtBDT(s.total)], ["Total Interest", fmtBDT(s.total - s.p)]],
+                        summary: [{ k: "MONTHLY EMI:", v: fmtBDT(s.emi), bold: true }]
+                    });
                 };
             }
         };
