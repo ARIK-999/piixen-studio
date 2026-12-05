@@ -30,7 +30,7 @@
             { id: 'qr-generator', cat: 'designer', title: 'QR Synthesizer', icon: 'fa-qrcode', desc: 'Compile parameters and URLs into secure visual barcodes.', hasPdf: true },
             { id: 'color-palette', cat: 'designer', title: 'Palette Harmony', icon: 'fa-swatchbook', desc: 'Synthesize custom harmonious swatches with hex details.', hasPdf: true },
             { id: 'gradient-gen', cat: 'designer', title: 'Gradient Compiler', icon: 'fa-fill-drip', desc: 'Plot multi-stop linear color gradients and export raw styling.', hasPdf: true },
-            { id: 'image-color', cat: 'designer', title: 'Raster Extraction', icon: 'fa-eye-dropper', desc: 'Analyze uploaded raster images and extract principal hex signatures.', hasPdf: true },
+            { id: 'image-color', cat: 'designer', title: 'Raster Extraction', icon: 'fa-eye-dropper', desc: 'Analyze uploaded raster images and extract principal true colors.', hasPdf: true },
 
             // Freelancer
             { id: 'invoice-gen', cat: 'freelancer', title: 'Enterprise Billing', icon: 'fa-file-invoice', desc: 'Formal client billing compilation with premium PDF layout.', hasPdf: true },
@@ -56,6 +56,10 @@
         }
 
         const EnterprisePDF = {
+            hexToRgb: (hex) => {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)] : [0,0,0];
+            },
             export: (title, opts = {}) => {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: opts.layout || 'p', unit: 'mm', format: 'a4' });
@@ -147,15 +151,23 @@
                     });
                 }
 
-                // Footer
+                // Professional Footer Timestamp Logic
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }).toUpperCase();
+                const timeStr = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                // Footer Loop
                 const pageTotal = doc.internal.getNumberOfPages();
                 for (let pageNum = 1; pageNum <= pageTotal; pageNum++) {
                     doc.setPage(pageNum);
                     doc.setDrawColor(...cBlack);
                     doc.setLineWidth(0.5);
                     doc.line(12, h - 14, w - 12, h - 14);
+                    
                     doc.setFontSize(6);
-                    doc.text("STATUS: AUTHORIZED | SECURE LOCAL EXECUTION | WWW.PIIXEN.COM", 12, h - 10);
+                    doc.setFont("courier", "bold");
+                    doc.setTextColor(...cBlack); // Force text black globally for exports
+                    doc.text(`PIIXEN STUDIO | AUTHORIZED EXPORT | DATE: ${dateStr} ${timeStr} | WWW.PIIXEN.COM`, 12, h - 10);
                     doc.text(`PAGE [ ${pageNum} / ${pageTotal} ]`, w - 12, h - 10, { align: "right" });
                 }
 
@@ -200,6 +212,14 @@
                 toast.innerHTML = `<i class="fas fa-check-circle text-green-500"></i> ${msg}`;
                 document.body.appendChild(toast);
                 setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+            },
+            toggleTheme: () => {
+                const isLight = document.body.getAttribute('data-theme') === 'light';
+                const nextTheme = isLight ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', nextTheme);
+                localStorage.setItem('px_theme', nextTheme);
+                document.getElementById('theme-icon').className = nextTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+                document.getElementById('theme-icon-mobile').className = nextTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
             }
         };
 
@@ -242,7 +262,7 @@
                             <h2 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-6 border-b border-zinc-900 pb-2 animate-blur-reveal">Infrastructure Domains</h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-blur-reveal stagger-2">
                                 ${Object.values(categories).map(cat => `
-                                    <div class="p-6 border border-zinc-900 bg-zinc-950/40 rounded-xl cursor-pointer hover:bg-zinc-900 hover:border-zinc-700 transition-all group" onclick="router.navigate('tools', '${cat.id}')">
+                                    <div class="p-6 border border-zinc-900 bg-zinc-950 rounded-xl cursor-pointer hover:bg-zinc-900 hover:border-zinc-700 transition-all group" onclick="router.navigate('tools', '${cat.id}')">
                                         <i class="fas ${cat.icon} text-zinc-600 mb-4 text-xl group-hover:text-white transition-colors"></i>
                                         <h3 class="text-white text-sm font-semibold mb-1">${cat.title}</h3>
                                         <p class="text-[10px] font-mono text-zinc-500">${tools.filter(t => t.cat === cat.id).length} Engines</p>
@@ -737,7 +757,7 @@
                     try {
                         const o = document.getElementById('jf-out');
                         o.value = JSON.stringify(JSON.parse(document.getElementById('jf-in').value), null, min ? 0 : 4);
-                        o.style.borderColor = '#2A2A2A'; o.style.color = '#fff';
+                        o.style.borderColor = 'var(--color-zinc-700)'; o.style.color = 'var(--color-text)';
                     } catch(e) {
                         const o = document.getElementById('jf-out');
                         o.value = `ERR_PARSE: ${e.message}`; o.style.borderColor = '#ef4444'; o.style.color = '#ef4444';
@@ -902,7 +922,7 @@
                 document.getElementById('tc-to-e').onclick = () => { const p = Date.parse(document.getElementById('tc-d').value); document.getElementById('tc-re').innerText = isNaN(p) ? 'ERR_INVALID_DATE' : Math.floor(p/1000); };
             },
 
-            // 17. QR Synthesizer
+            // 17. QR Synthesizer (Upgraded to HD Generation)
             'qr-generator': (c) => {
                 c.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -912,32 +932,98 @@
                                 <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Foreground</label><input type="color" id="q-f" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#000000"></div>
                                 <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Background</label><input type="color" id="q-b" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#ffffff"></div>
                             </div>
-                            <button id="q-g" class="btn-primary w-full py-3 shadow-lg">Compile Matrix</button>
+                            <button id="q-g" class="btn-primary w-full py-3 shadow-lg">Compile HD Matrix</button>
                         </div>
                         <div class="flex flex-col items-center">
-                            <div class="bg-white p-6 rounded-2xl shadow-2xl min-h-[240px] min-w-[240px] flex items-center justify-center border border-zinc-200" id="q-out"></div>
-                            <button id="q-png" class="mt-8 text-xs font-mono tracking-widest uppercase text-zinc-400 hover:text-white transition-colors border-b border-zinc-800 pb-1 hover:border-white"><i class="fas fa-download mr-2"></i> Download Image Asset</button>
+                            <div class="bg-white p-6 rounded-2xl shadow-2xl flex items-center justify-center border border-zinc-200 overflow-hidden" id="q-out" style="width: 240px; height: 240px;"></div>
+                            <button id="q-png" class="mt-8 text-xs font-mono tracking-widest uppercase text-zinc-400 hover:text-white transition-colors border-b border-zinc-800 pb-1 hover:border-white"><i class="fas fa-download mr-2"></i> Download HD Image</button>
                         </div>
                     </div>
                 `;
                 const run = () => {
                     const txt = document.getElementById('q-in').value || 'https://www.piixen.com';
                     document.getElementById('q-out').innerHTML = '';
-                    new QRCode(document.getElementById('q-out'), { text: txt, width: 200, height: 200, colorDark: document.getElementById('q-f').value, colorLight: document.getElementById('q-b').value, correctLevel: QRCode.CorrectLevel.H });
+                    
+                    // Generate at a massive 1024x1024 resolution for high-quality downloads
+                    new QRCode(document.getElementById('q-out'), { 
+                        text: txt, 
+                        width: 1024, 
+                        height: 1024, 
+                        colorDark: document.getElementById('q-f').value, 
+                        colorLight: document.getElementById('q-b').value, 
+                        correctLevel: QRCode.CorrectLevel.H 
+                    });
+
+                    // Force the generated elements to scale down visually in the UI container
+                    setTimeout(() => {
+                        const cvs = document.querySelector('#q-out canvas');
+                        const img = document.querySelector('#q-out img');
+                        if (cvs) { cvs.style.width = '192px'; cvs.style.height = '192px'; }
+                        if (img) { img.style.width = '192px'; img.style.height = '192px'; }
+                    }, 50);
                 };
-                document.getElementById('q-g').onclick = run; run();
-                document.getElementById('q-png').onclick = () => { const i = document.querySelector('#q-out img'); if(i) { const a = document.createElement('a'); a.href = i.src; a.download = 'PX_QR.png'; a.click(); } };
+                
+                document.getElementById('q-g').onclick = run; 
+                run();
+                
+                // HD Download Logic
+                document.getElementById('q-png').onclick = () => { 
+                    const qrCanvas = document.querySelector('#q-out canvas');
+                    if(qrCanvas) { 
+                        // Scale padding relative to the 1024px size (approx 10%)
+                        const padding = 100;
+                        const size = qrCanvas.width; // Should be 1024
+                        const newSize = size + (padding * 2); // 1224 total resolution
+                        
+                        const tCanvas = document.createElement('canvas');
+                        tCanvas.width = newSize;
+                        tCanvas.height = newSize;
+                        const ctx = tCanvas.getContext('2d');
+                        
+                        ctx.fillStyle = document.getElementById('q-b').value || '#ffffff';
+                        ctx.fillRect(0, 0, newSize, newSize);
+                        
+                        // Disable smoothing to guarantee crisp edges upscaled
+                        ctx.imageSmoothingEnabled = false; 
+                        ctx.drawImage(qrCanvas, padding, padding, size, size);
+                        
+                        const a = document.createElement('a'); 
+                        // Force max quality PNG buffer
+                        a.href = tCanvas.toDataURL('image/png', 1.0); 
+                        a.download = `PX_QR_HD_${Date.now()}.png`; 
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        UI.showToast("HD Image Asset Downloaded");
+                    } 
+                };
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
-                    const img = document.querySelector('#q-out img');
-                    if(!img) return;
+                    const qrCanvas = document.querySelector('#q-out canvas');
+                    if(!qrCanvas) return UI.showToast("Generate a QR code first.");
+                    
+                    const padding = 100;
+                    const size = qrCanvas.width;
+                    const newSize = size + (padding * 2);
+                    
+                    const tCanvas = document.createElement('canvas');
+                    tCanvas.width = newSize; 
+                    tCanvas.height = newSize;
+                    const ctx = tCanvas.getContext('2d');
+                    
+                    ctx.fillStyle = document.getElementById('q-b').value || '#ffffff'; 
+                    ctx.fillRect(0, 0, newSize, newSize);
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(qrCanvas, padding, padding, size, size);
+
                     EnterprisePDF.export('QR Barcode Asset', {
                         customRender: (doc, w, y) => {
                             doc.text("PAYLOAD CONFIGURATION:", 12, y);
                             doc.setFont("courier", "normal");
                             doc.text(doc.splitTextToSize(document.getElementById('q-in').value || 'https://www.piixen.com', w-24), 12, y+6);
-                            doc.addImage(img.src, 'PNG', w/2-40, y+20, 80, 80);
+                            // Draw the HD graphic perfectly into the PDF structure
+                            doc.addImage(tCanvas.toDataURL('image/png', 1.0), 'PNG', w/2-40, y+20, 80, 80);
                             return y + 110;
                         }
                     });
@@ -961,7 +1047,27 @@
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
-                    EnterprisePDF.export('Color Swatch Data', { columns: ["HEX SIGNATURE", "TYPE"], rows: cols.map(c => [c.toUpperCase(), "Primary Block"]) });
+                    EnterprisePDF.export('Color Swatch Data', {
+                        customRender: (doc, w, startY) => {
+                            doc.setFontSize(10); doc.setFont("helvetica", "bold");
+                            doc.text("GENERATED HARMONY:", 12, startY);
+                            let y = startY + 10;
+                            cols.forEach((c, i) => {
+                                const rgb = EnterprisePDF.hexToRgb(c);
+                                doc.setFillColor(...rgb);
+                                doc.rect(12, y, 20, 20, 'F');
+                                doc.setDrawColor(200, 200, 200); doc.rect(12, y, 20, 20, 'S');
+                                
+                                doc.setFontSize(10); 
+                                doc.setFont("courier", "bold"); doc.setTextColor(0,0,0);
+                                doc.text(c.toUpperCase(), 38, y + 10);
+                                doc.setFontSize(8); doc.setFont("courier", "normal");
+                                doc.text(`RGB: ${rgb.join(', ')}`, 38, y + 16);
+                                y += 26;
+                            });
+                            return y;
+                        }
+                    });
                 };
             },
 
@@ -972,7 +1078,7 @@
                         <div class="space-y-6">
                             <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Color Origin</label><input type="color" id="g-a" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#111111"></div>
                             <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Color Terminus</label><input type="color" id="g-b" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#ffffff"></div>
-                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-4 uppercase tracking-widest flex justify-between"><span>Vector Angle</span><span id="g-av" class="text-white">90&deg;</span></label><input type="range" id="g-d" min="0" max="360" value="90" class="w-full accent-white h-1 bg-zinc-800 appearance-none rounded"></div>
+                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-4 uppercase tracking-widest flex justify-between"><span>Vector Angle</span><span id="g-av" class="text-white">90°</span></label><input type="range" id="g-d" min="0" max="360" value="90" class="w-full accent-white h-1 bg-zinc-800 appearance-none rounded"></div>
                         </div>
                         <div class="flex flex-col gap-6">
                             <div id="g-out" class="flex-1 rounded-2xl border border-zinc-800 min-h-[180px] shadow-2xl"></div>
@@ -982,7 +1088,7 @@
                 `;
                 const run = () => {
                     const a = document.getElementById('g-a').value, b = document.getElementById('g-b').value, d = document.getElementById('g-d').value;
-                    document.getElementById('g-av').innerHTML = `${d}&deg;`;
+                    document.getElementById('g-av').innerHTML = `${d}°`;
                     const css = `linear-gradient(${d}deg, ${a} 0%, ${b} 100%)`;
                     document.getElementById('g-out').style.background = css; document.getElementById('g-css').value = `background: ${css};`;
                 };
@@ -990,9 +1096,35 @@
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
+                    const tCanvas = document.createElement('canvas');
+                    tCanvas.width = 600; tCanvas.height = 300;
+                    const ctx = tCanvas.getContext('2d');
+                    const ang = parseFloat(document.getElementById('g-d').value) * (Math.PI / 180);
+                    
+                    const x1 = 300 - Math.cos(ang) * 300;
+                    const y1 = 150 - Math.sin(ang) * 150;
+                    const x2 = 300 + Math.cos(ang) * 300;
+                    const y2 = 150 + Math.sin(ang) * 150;
+                    
+                    const grd = ctx.createLinearGradient(x1, y1, x2, y2);
+                    grd.addColorStop(0, document.getElementById('g-a').value);
+                    grd.addColorStop(1, document.getElementById('g-b').value);
+                    ctx.fillStyle = grd;
+                    ctx.fillRect(0, 0, 600, 300);
+
                     EnterprisePDF.export('Linear Gradient Spec', {
-                        columns: ["PARAMETER", "VALUE"],
-                        rows: [ ["Origin Stop", document.getElementById('g-a').value], ["Terminus Stop", document.getElementById('g-b').value], ["Vector", document.getElementById('g-d').value + " deg"], ["CSS String", document.getElementById('g-css').value] ]
+                        customRender: (doc, w, y) => {
+                            doc.setFontSize(10); doc.setFont("helvetica", "bold"); doc.setTextColor(0,0,0);
+                            doc.text("GRADIENT PARAMETERS:", 12, y);
+                            doc.setFontSize(8); doc.setFont("courier", "normal");
+                            doc.text(`Origin Stop: ${document.getElementById('g-a').value}`, 12, y + 6);
+                            doc.text(`Terminus Stop: ${document.getElementById('g-b').value}`, 12, y + 12);
+                            doc.text(`Vector Angle: ${document.getElementById('g-d').value} degrees`, 12, y + 18);
+                            doc.text(`CSS String: ${document.getElementById('g-css').value}`, 12, y + 24);
+                            
+                            doc.addImage(tCanvas.toDataURL('image/png'), 'PNG', 12, y + 32, w - 24, 60);
+                            return y + 100;
+                        }
                     });
                 };
             },
@@ -1009,22 +1141,82 @@
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                             <div class="bg-black border border-zinc-800 rounded-xl p-4 flex justify-center min-h-[200px]"><canvas id="ic-c" class="max-w-full max-h-[250px] hidden rounded"></canvas></div>
-                            <div id="ic-list" class="space-y-3 font-mono text-sm tracking-widest text-zinc-500">Awaiting asset analysis...</div>
+                            <div id="ic-list" class="space-y-3 font-mono text-sm tracking-widest text-zinc-500 max-h-[250px] overflow-y-auto pr-2">Awaiting asset analysis...</div>
                         </div>
                     </div>
                 `;
                 let cols = [];
+                
+                const extractColors = (img, numColors = 10) => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 150; canvas.height = Math.round(150 * (img.height / img.width));
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                    
+                    const hexCounts = {};
+                    for(let i = 0; i < data.length; i += 4) {
+                        if(data[i+3] < 128) continue; 
+                        
+                        const r = data[i], g = data[i+1], b = data[i+2];
+                        
+                        // Finer binning (to the nearest 5) to preserve exact true colors while slightly reducing raster noise
+                        const rB = Math.round(r / 5) * 5;
+                        const gB = Math.round(g / 5) * 5;
+                        const bB = Math.round(b / 5) * 5;
+                        
+                        const hex = '#' + [rB, gB, bB].map(x => Math.min(255, Math.max(0, x)).toString(16).padStart(2, '0')).join('');
+                        hexCounts[hex] = (hexCounts[hex] || 0) + 1;
+                    }
+                    
+                    const sorted = Object.entries(hexCounts).sort((a, b) => b[1] - a[1]);
+                    const uniqueColors = [];
+                    
+                    for (const [hex, count] of sorted) {
+                        if (uniqueColors.length >= numColors) break;
+                        
+                        // Prevent identical shades from clustering the palette
+                        const rgb1 = EnterprisePDF.hexToRgb(hex);
+                        let tooSimilar = false;
+                        for(const uHex of uniqueColors) {
+                            const rgb2 = EnterprisePDF.hexToRgb(uHex);
+                            const dist = Math.sqrt(Math.pow(rgb1[0]-rgb2[0], 2) + Math.pow(rgb1[1]-rgb2[1], 2) + Math.pow(rgb1[2]-rgb2[2], 2));
+                            if (dist < 40) { tooSimilar = true; break; }
+                        }
+                        if(!tooSimilar) uniqueColors.push(hex);
+                    }
+                    
+                    // Fallback to fill the palette if distance filtering left empty slots
+                    for (const [hex, count] of sorted) {
+                        if (uniqueColors.length >= numColors) break;
+                        if (!uniqueColors.includes(hex)) uniqueColors.push(hex);
+                    }
+                    
+                    return uniqueColors;
+                };
+
                 document.getElementById('ic-in').onchange = (e) => {
                     const r = new FileReader();
                     r.onload = (ev) => {
                         const img = new Image();
                         img.onload = () => {
-                            const c = document.getElementById('ic-c'); c.classList.remove('hidden');
+                            const c = document.getElementById('ic-c');
+                            c.classList.remove('hidden');
                             c.width = img.width; c.height = img.height;
                             const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-                            const qs = [ {x: img.width*0.25, y: img.height*0.25}, {x: img.width*0.75, y: img.height*0.25}, {x: img.width*0.5, y: img.height*0.5}, {x: img.width*0.25, y: img.height*0.75}, {x: img.width*0.75, y: img.height*0.75} ];
-                            cols = qs.map(q => { const p = ctx.getImageData(q.x, q.y, 1, 1).data; return '#' + [p[0], p[1], p[2]].map(x => x.toString(16).padStart(2, '0')).join(''); });
-                            document.getElementById('ic-list').innerHTML = cols.map(c => `<div class="flex items-center gap-4 bg-zinc-950 p-3 rounded border border-zinc-900"><div class="w-6 h-6 rounded shadow-sm border border-zinc-700" style="background:${c}"></div><span class="text-white">${c.toUpperCase()}</span></div>`).join('');
+                            
+                            cols = extractColors(img, 10);
+                            
+                            document.getElementById('ic-list').innerHTML = cols.map(c => `
+                                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded border border-zinc-900 group hover:border-zinc-700 transition-colors cursor-pointer" onclick="navigator.clipboard.writeText('${c.toUpperCase()}');
+                                UI.showToast('Copied: ${c.toUpperCase()}')">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-6 h-6 rounded shadow-sm border border-zinc-700" style="background:${c}"></div>
+                                        <span class="text-white font-semibold">${c.toUpperCase()}</span>
+                                    </div>
+                                    <i class="fas fa-copy text-zinc-600 group-hover:text-white transition-colors"></i>
+                                </div>
+                            `).join('');
                         };
                         img.src = ev.target.result;
                     };
@@ -1034,7 +1226,39 @@
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
                     if(!cols.length) return UI.showToast("Upload an image first.");
-                    EnterprisePDF.export('Raster Signature Extract', { columns: ["SAMPLE INDEX", "HEX CODE"], rows: cols.map((c, i) => [`Point 0${i+1}`, c.toUpperCase()]) });
+                    
+                    EnterprisePDF.export('Raster Signature Extract', {
+                        customRender: (doc, w, startY) => {
+                            doc.setFontSize(10); doc.setFont("helvetica", "bold"); doc.setTextColor(0,0,0);
+                            doc.text("EXTRACTED DOMINANT SIGNATURES:", 12, startY);
+                            
+                            let y = startY + 10;
+                            const icCanvas = document.getElementById('ic-c');
+                            
+                            if (icCanvas) {
+                                try {
+                                    let thumbW = 80;
+                                    let thumbH = (icCanvas.height / icCanvas.width) * thumbW;
+                                    doc.addImage(icCanvas.toDataURL('image/jpeg', 0.5), 'JPEG', w - thumbW - 12, y, thumbW, thumbH);
+                                } catch(e) {}
+                            }
+                            
+                            cols.forEach((c, i) => {
+                                const rgb = EnterprisePDF.hexToRgb(c);
+                                doc.setFillColor(...rgb);
+                                doc.rect(12, y, 16, 16, 'F');
+                                doc.setDrawColor(200, 200, 200); doc.rect(12, y, 16, 16, 'S');
+                                
+                                doc.setFontSize(9); doc.setFont("courier", "bold"); doc.setTextColor(0,0,0);
+                                doc.text(c.toUpperCase(), 34, y + 7);
+                                doc.setFontSize(7); doc.setFont("courier", "normal");
+                                doc.text(`RGB: ${rgb.join(', ')}`, 34, y + 13);
+                                y += 22;
+                            });
+                            
+                            return y > (startY + 10 + 80) ? y : startY + 10 + 80;
+                        }
+                    });
                 };
             },
 
@@ -1262,6 +1486,12 @@
         };
 
         window.onload = () => {
+            if (localStorage.getItem('px_theme') === 'light') {
+                document.body.setAttribute('data-theme', 'light');
+                document.getElementById('theme-icon').className = 'fas fa-moon';
+                document.getElementById('theme-icon-mobile').className = 'fas fa-moon';
+            }
+            
             const setupSearch = (inputId, resultsBoxId) => {
                 const searchInp = document.getElementById(inputId);
                 const resultsDiv = document.getElementById(resultsBoxId);
@@ -1295,6 +1525,5 @@
 
             setupSearch('tool-search', 'search-results-box');
             
-            // CRITICAL FIX: Initialize platform routing!
             router.navigate('home');
         };
