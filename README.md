@@ -12,7 +12,7 @@ Support the project: [Buy me a coffee](https://www.supportkori.com/ishraq)
 
 ## Highlights
 
-- 25 client-side tools in a single fast web app
+- 29 client-side tools in a single fast web app
 - No backend required for the core tool experience
 - Professional monochrome interface with responsive navigation
 - Local browser storage for favorites, recent tools, notes, and session state
@@ -26,6 +26,57 @@ Support the project: [Buy me a coffee](https://www.supportkori.com/ishraq)
 - Developer compute: encoders, converters, formatters, text tools, and browser-side helpers
 - Design and aesthetics: QR, color, typography, and creative workflow utilities
 - Business operations: invoices, financial helpers, documents, and productivity tools
+
+## All 29 Tools
+
+### Education
+
+| Tool | What it does |
+| --- | --- |
+| CGPA Compiler | Compile cumulative academic records over customizable multi-semesters. |
+| Term GPA Estimator | Predict individual term grades against precise weight assignments. |
+| Attendance Matrix | Track absence limits, attendance percentage, and target thresholds. |
+| Assessment Predictor | Weigh assignments, quiz blocks, and midterms against final marks. |
+| Percentage Logic | Perform multi-direction percentage calculations instantly. |
+| Scientific Calculator | Mathematical compiler with trigonometry, logarithms, and powers. |
+| Kanban Planner | Organize study lists, curriculum task status, and milestone timelines. |
+| Routine Matrix | Tabular time routing framework with automatic browser caching. |
+| Pomodoro Focus Timer | Stay focused with timed work sessions and short breaks. |
+| Unit Converter | Convert length, weight, temperature and volume instantly. |
+
+### Developer
+
+| Tool | What it does |
+| --- | --- |
+| JSON Validator | Parse, validate, clean, and minify raw payload structures. |
+| Base64 Cipher | Securely translate raw strings to base64 encoding and back. |
+| URL Encode / Decode | Format query strings, escape path elements, and clean params. |
+| Regex Execution | Test structures against regular expressions with real-time match blocks. |
+| UUID v4 Engine | Generate cryptographically unique identifiers at custom scale. |
+| High-Entropy Keygen | Symmetrical entropy mapping to build bulletproof passwords. |
+| Entropy Evaluator | Evaluate entropy density, characters composition, and crack complexity. |
+| Epoch Translator | Convert UNIX epoch intervals to human dates and vice versa. |
+| Word Counter | Count words, characters, sentences and reading time for any text. |
+
+### Design
+
+| Tool | What it does |
+| --- | --- |
+| QR Synthesizer | Compile parameters and URLs into secure visual barcodes. |
+| Palette Harmony | Synthesize custom harmonious swatches with hex details. |
+| Gradient Compiler | Plot multi-stop linear color gradients and export raw styling. |
+| Raster Extraction | Analyze uploaded raster images and extract principal true colors. |
+
+### Business
+
+| Tool | What it does |
+| --- | --- |
+| Enterprise Billing | Formal client billing compilation with premium PDF layout. |
+| Proposal Estimator | Prepare budget estimates, client proposals, and term requirements. |
+| Expense Mapping | Map operational costs, category ratios, and balance sheets. |
+| Markdown Workspace | Live workspace rendering markdown layout sheets directly. |
+| Secure Documents | Auto-saving local document suite with precise printed layouts. |
+| EMI Calculator | Calculate monthly EMI, total payment and total interest for any loan. |
 
 ## Project Structure
 
