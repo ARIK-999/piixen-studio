@@ -720,6 +720,11 @@
                             <tbody id="routine-matrix-body"></tbody>
                         </table>
                     </div>
+                    <div class="flex flex-wrap gap-4 mt-6">
+                        <button id="rm-export" class="btn-secondary"><i class="fas fa-file-export mr-2"></i> Export JSON</button>
+                        <button id="rm-import" class="btn-secondary"><i class="fas fa-file-import mr-2"></i> Import JSON</button>
+                        <input type="file" id="rm-import-file" accept=".json,application/json" class="hidden">
+                    </div>
                 `;
                 const slots = ["08:00 AM", "10:00 AM", "12:00 PM", "02:00 PM", "04:00 PM", "06:00 PM"];
                 const data = JSON.parse(localStorage.getItem('px_rout_v2') || '{}');
@@ -735,6 +740,43 @@
 
                 document.getElementById('routine-matrix-body').addEventListener('input', e => {
                     if (e.target.dataset.id) { data[e.target.dataset.id] = e.target.innerText; localStorage.setItem('px_rout_v2', JSON.stringify(data)); }
+                });
+
+                // JSON export / import — download the routine as a file, or restore one from a file.
+                document.getElementById('rm-export').onclick = () => {
+                    const cells = {};
+                    Object.keys(data).forEach(k => { if (data[k]) cells[k] = data[k]; });
+                    const payload = { tool: 'routine-matrix', version: 1, exportedAt: new Date().toISOString(), slots, days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cells };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `piixen-routine-matrix-${new Date().toISOString().slice(0, 10)}.json`;
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    UI.showToast("Routine Exported as JSON");
+                };
+                document.getElementById('rm-import').onclick = () => document.getElementById('rm-import-file').click();
+                document.getElementById('rm-import-file').addEventListener('change', e => {
+                    const file = e.target.files[0]; if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const parsed = JSON.parse(reader.result);
+                            const cells = parsed && parsed.cells ? parsed.cells : parsed;
+                            if (!cells || typeof cells !== 'object' || Array.isArray(cells)) throw new Error('bad shape');
+                            const valid = /^c_[0-5]_[0-6]$/;
+                            const imported = {};
+                            Object.keys(cells).forEach(k => { if (valid.test(k) && typeof cells[k] === 'string') imported[k] = cells[k]; });
+                            if (!Object.keys(imported).length && Object.keys(cells).length) throw new Error('no valid cells');
+                            Object.keys(data).forEach(k => delete data[k]);
+                            Object.assign(data, imported);
+                            localStorage.setItem('px_rout_v2', JSON.stringify(data));
+                            document.querySelectorAll('#routine-matrix-body .matrix-cell').forEach(cell => { cell.innerText = data[cell.dataset.id] || ''; });
+                            UI.showToast("Routine Imported");
+                        } catch (err) { UI.showToast("Invalid routine file"); }
+                        e.target.value = '';
+                    };
+                    reader.readAsText(file);
                 });
 
                 const pdfBtn = document.getElementById('global-action-pdf');
