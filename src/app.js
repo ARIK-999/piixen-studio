@@ -184,14 +184,14 @@
                 if (!tool) return ''; // Failsafe
                 const isFav = appState.favs.includes(tool.id);
                 return `
-                    <div class="premium-card p-6 rounded-xl cursor-pointer flex flex-col justify-between h-full relative group animate-blur-reveal ${delayClass}" onclick="router.navigate('tool/${tool.id}')">
+                    <div class="premium-card p-6 rounded-xl cursor-pointer flex flex-col justify-between h-full relative group animate-blur-reveal ${delayClass}" role="button" tabindex="0" aria-label="Open ${tool.title} — ${tool.desc}" onclick="router.navigate('tool/${tool.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();router.navigate('tool/${tool.id}')}">
                         <div>
                             <div class="flex justify-between items-start mb-6">
                                 <div class="w-10 h-10 rounded border border-zinc-800 bg-black flex items-center justify-center text-zinc-400 group-hover:bg-white group-hover:text-black transition-colors duration-300">
                                     <i class="fas ${tool.icon} text-sm"></i>
                                 </div>
                                 <div class="flex gap-2 items-center">
-                                    <button onclick="UI.toggleFav('${tool.id}', event)" class="text-xs hover:text-white transition-colors">
+                                    <button onclick="UI.toggleFav('${tool.id}', event)" class="text-xs hover:text-white transition-colors" aria-label="${isFav ? 'Remove' : 'Add'} ${tool.title} ${isFav ? 'from' : 'to'} favorites" aria-pressed="${isFav}">
                                         <i class="${isFav ? 'fas fa-heart text-white' : 'far fa-heart text-zinc-600'}"></i>
                                     </button>
                                 </div>
@@ -266,7 +266,7 @@
                             <h2 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-6 border-b border-zinc-900 pb-2 animate-blur-reveal">Infrastructure Domains</h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-blur-reveal stagger-2">
                                 ${Object.values(categories).map(cat => `
-                                    <div class="p-6 border border-zinc-900 bg-zinc-950 rounded-xl cursor-pointer hover:bg-zinc-900 hover:border-zinc-700 transition-all group" onclick="router.navigate('tools', '${cat.id}')">
+                                    <div class="p-6 border border-zinc-900 bg-zinc-950 rounded-xl cursor-pointer hover:bg-zinc-900 hover:border-zinc-700 transition-all group" role="button" tabindex="0" aria-label="Browse ${cat.title} — ${tools.filter(t => t.cat === cat.id).length} tools" onclick="router.navigate('tools', '${cat.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();router.navigate('tools', '${cat.id}')}">
                                         <i class="fas ${cat.icon} text-zinc-600 mb-4 text-xl group-hover:text-white transition-colors"></i>
                                         <h3 class="text-white text-sm font-semibold mb-1">${cat.title}</h3>
                                         <p class="text-[10px] font-mono text-zinc-500">${tools.filter(t => t.cat === cat.id).length} Engines</p>
@@ -364,7 +364,7 @@
                             <div class="font-mono text-[10px] text-zinc-600 w-12 tracking-widest">T-0${i+1}</div>
                             <input type="number" class="premium-input sc flex-1" placeholder="Credits" value="${s.credits||''}">
                             <input type="number" class="premium-input sg flex-1" placeholder="GPA" value="${s.gpa||''}" step="0.01">
-                            <button class="text-zinc-700 hover:text-red-500 px-2 transition-colors" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                            <button aria-label="Remove semester" class="text-zinc-700 hover:text-red-500 px-2 transition-colors" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
                         </div>
                     `).join('');
                     document.querySelectorAll('.sc, .sg').forEach(inp => inp.addEventListener('input', calc));
@@ -411,7 +411,7 @@
                             <input type="text" class="premium-input flex-2" placeholder="Course Name">
                             <input type="number" class="premium-input cc flex-1" placeholder="Credits" value="${c.credits||''}">
                             <input type="number" class="premium-input cp flex-1" placeholder="Points" value="${c.gradePoints||''}" step="0.01">
-                            <button class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                            <button aria-label="Remove course" class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
                         </div>
                     `).join('');
                     document.querySelectorAll('.cc, .cp').forEach(inp => inp.addEventListener('input', calc));
@@ -524,7 +524,7 @@
                             <input type="text" class="premium-input gn flex-2" placeholder="Task Name" value="${g.n}">
                             <input type="number" class="premium-input gs flex-1 text-center" placeholder="0" value="${g.s}">
                             <input type="number" class="premium-input gw flex-1 text-center" placeholder="0" value="${g.w}">
-                            <button class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                            <button aria-label="Remove grade row" class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
                         </div>
                     `).join('');
                     document.querySelectorAll('.gs, .gw').forEach(i => i.addEventListener('input', calc));
@@ -670,9 +670,9 @@
                         c.innerHTML = `
                             <span class="text-white flex-1 pr-2 leading-snug">${t.title}</span>
                             <div class="flex gap-1 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onclick="Logic._spShift(${i}, -1)" class="text-zinc-600 hover:text-white"><i class="fas fa-chevron-left text-[10px]"></i></button>
-                                <button onclick="Logic._spShift(${i}, 1)" class="text-zinc-600 hover:text-white"><i class="fas fa-chevron-right text-[10px]"></i></button>
-                                <button onclick="Logic._spDel(${i})" class="text-zinc-600 hover:text-red-500 pl-2"><i class="fas fa-times text-[10px]"></i></button>
+                                <button onclick="Logic._spShift(${i}, -1)" class="text-zinc-600 hover:text-white" aria-label="Move task to previous column"><i class="fas fa-chevron-left text-[10px]"></i></button>
+                                <button onclick="Logic._spShift(${i}, 1)" class="text-zinc-600 hover:text-white" aria-label="Move task to next column"><i class="fas fa-chevron-right text-[10px]"></i></button>
+                                <button onclick="Logic._spDel(${i})" class="text-zinc-600 hover:text-red-500 pl-2" aria-label="Delete task"><i class="fas fa-times text-[10px]"></i></button>
                             </div>
                         `;
                         if (t.s === 'p') p.appendChild(c); else if (t.s === 'a') a.appendChild(c); else r.appendChild(c);
@@ -796,7 +796,7 @@
                     <div class="flex gap-4 mt-6">
                         <button id="jf-fmt" class="btn-primary"><i class="fas fa-align-left mr-2"></i> Beautify</button>
                         <button id="jf-min" class="btn-secondary"><i class="fas fa-compress-alt mr-2"></i> Minify</button>
-                        <button id="jf-copy" class="btn-secondary ml-auto"><i class="fas fa-copy"></i></button>
+                        <button id="jf-copy" class="btn-secondary ml-auto" aria-label="Copy formatted JSON"><i class="fas fa-copy"></i></button>
                     </div>
                 `;
                 const run = (min) => {
@@ -873,7 +873,7 @@
                         <textarea id="uu-out" class="w-full bg-black border border-zinc-800 text-zinc-300 text-center text-sm font-mono py-8 rounded-xl outline-none resize-none h-48 leading-loose tracking-widest" readonly></textarea>
                         <div class="flex justify-center gap-4">
                             <button id="uu-g" class="btn-primary py-3 px-8 shadow-xl">Synthesize V4</button>
-                            <button id="uu-c" class="btn-secondary py-3 px-6"><i class="fas fa-copy"></i></button>
+                            <button id="uu-c" class="btn-secondary py-3 px-6" aria-label="Copy UUID"><i class="fas fa-copy"></i></button>
                         </div>
                     </div>
                 `;
@@ -889,7 +889,7 @@
                     <div class="max-w-xl mx-auto space-y-8">
                         <div class="relative">
                             <input type="text" id="pw-o" class="w-full bg-black border border-zinc-800 text-white text-center text-3xl font-mono py-8 rounded-xl tracking-widest outline-none shadow-2xl" readonly>
-                            <button id="pw-c" class="absolute right-6 top-9 text-zinc-600 hover:text-white transition-colors"><i class="fas fa-copy text-xl"></i></button>
+                            <button id="pw-c" class="absolute right-6 top-9 text-zinc-600 hover:text-white transition-colors" aria-label="Copy generated key"><i class="fas fa-copy text-xl"></i></button>
                         </div>
                         <div class="space-y-6 bg-black p-8 rounded-xl border border-zinc-900">
                             <div>
@@ -1254,7 +1254,7 @@
                             cols = extractColors(img, 10);
                             
                             document.getElementById('ic-list').innerHTML = cols.map(c => `
-                                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded border border-zinc-900 group hover:border-zinc-700 transition-colors cursor-pointer" onclick="navigator.clipboard.writeText('${c.toUpperCase()}');
+                                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded border border-zinc-900 group hover:border-zinc-700 transition-colors cursor-pointer" role="button" tabindex="0" aria-label="Copy color ${c.toUpperCase()}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigator.clipboard.writeText('${c.toUpperCase()}');UI.showToast('Copied: ${c.toUpperCase()}')}" onclick="navigator.clipboard.writeText('${c.toUpperCase()}');
                                 UI.showToast('Copied: ${c.toUpperCase()}')">
                                     <div class="flex items-center gap-4">
                                         <div class="w-6 h-6 rounded shadow-sm border border-zinc-700" style="background:${c}"></div>
@@ -1400,7 +1400,7 @@
                 };
                 const add = () => {
                     const d = document.createElement('div'); d.className = 'qt-row flex gap-4 items-center';
-                    d.innerHTML = `<input type="text" class="premium-input flex-1 bg-zinc-950 text-sm" placeholder="e.g. Discovery Phase"><input type="number" class="premium-input w-32 bg-zinc-950 text-right font-mono text-sm c" placeholder="0.00"><button class="text-zinc-700 hover:text-red-500" onclick="this.parentElement.remove(); run()"><i class="fas fa-times"></i></button>`;
+                    d.innerHTML = `<input type="text" class="premium-input flex-1 bg-zinc-950 text-sm" placeholder="e.g. Discovery Phase"><input type="number" class="premium-input w-32 bg-zinc-950 text-right font-mono text-sm c" placeholder="0.00"><button class="text-zinc-700 hover:text-red-500" aria-label="Remove line item" onclick="this.parentElement.remove(); run()"><i class="fas fa-times"></i></button>`;
                     d.querySelector('.c').addEventListener('input', run); document.getElementById('qt-lines').appendChild(d);
                 };
                 document.getElementById('qt-add').onclick = add; add(); add();
@@ -1435,7 +1435,7 @@
                     items.forEach((x, i) => {
                         t += x.c;
                         const d = document.createElement('div'); d.className = 'flex justify-between items-center p-4 bg-zinc-950 border border-zinc-800 rounded-xl';
-                        d.innerHTML = `<span class="text-white text-sm font-medium">${x.d}</span><div class="flex items-center gap-6"><span class="font-mono text-zinc-400 text-sm">$${x.c.toFixed(2)}</span><button class="text-zinc-700 hover:text-red-500" onclick="Logic._exD(${i})"><i class="fas fa-times"></i></button></div>`;
+                        d.innerHTML = `<span class="text-white text-sm font-medium">${x.d}</span><div class="flex items-center gap-6"><span class="font-mono text-zinc-400 text-sm">$${x.c.toFixed(2)}</span><button class="text-zinc-700 hover:text-red-500" aria-label="Delete expense" onclick="Logic._exD(${i})"><i class="fas fa-times"></i></button></div>`;
                         l.appendChild(d);
                     });
                     document.getElementById('ex-tot').innerText = '$' + t.toFixed(2);

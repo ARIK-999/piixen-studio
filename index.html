@@ -105,11 +105,11 @@
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <i class="fas fa-search text-zinc-600 text-[10px]"></i>
                         </div>
-                        <input type="text" id="tool-search" placeholder="Search parameters..." class="bg-zinc-950 border border-zinc-800 text-white text-xs rounded-md pl-8 pr-3 py-1.5 focus:outline-none focus:border-zinc-500 transition-all w-56 placeholder-zinc-600 shadow-inner">
+                        <input type="text" id="tool-search" aria-label="Search tools" placeholder="Search parameters..." class="bg-zinc-950 border border-zinc-800 text-white text-xs rounded-md pl-8 pr-3 py-1.5 focus:outline-none focus:border-zinc-500 transition-all w-56 placeholder-zinc-600 shadow-inner">
                         <div id="search-results-box" class="absolute top-full right-0 mt-2 w-64 bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl hidden flex-col overflow-hidden max-h-[300px] overflow-y-auto z-50"></div>
                     </div>
                     <!-- Theme Toggle -->
-                    <button onclick="UI.toggleTheme()" class="text-zinc-400 hover:text-white transition-colors focus:outline-none text-sm w-6 h-6 flex justify-center items-center rounded-full hover:bg-zinc-800">
+                    <button onclick="UI.toggleTheme()" aria-label="Toggle light/dark theme" class="text-zinc-400 hover:text-white transition-colors text-sm w-6 h-6 flex justify-center items-center rounded-full hover:bg-zinc-800">
                         <i id="theme-icon" class="fas fa-sun"></i>
                     </button>
                 </div>
@@ -117,16 +117,16 @@
 
             <!-- Mobile Controller -->
             <div class="md:hidden flex items-center gap-4">
-                <button onclick="UI.toggleTheme()" class="text-zinc-400 hover:text-white transition-colors focus:outline-none text-sm">
+                <button onclick="UI.toggleTheme()" aria-label="Toggle light/dark theme" class="text-zinc-400 hover:text-white transition-colors text-sm">
                     <i id="theme-icon-mobile" class="fas fa-sun"></i>
                 </button>
-                <button class="text-zinc-400 hover:text-white" onclick="document.getElementById('mobile-nav-panel').classList.toggle('hidden')">
+                <button class="text-zinc-400 hover:text-white" aria-label="Toggle navigation menu" onclick="document.getElementById('mobile-nav-panel').classList.toggle('hidden')">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
         </div>
         <div id="mobile-nav-panel" class="hidden md:hidden border-t border-zinc-900 bg-zinc-950 p-6 flex flex-col gap-4 text-sm font-medium">
-            <input type="text" id="tool-search-mobile" placeholder="Search..." class="bg-black border border-zinc-800 text-white text-xs rounded pl-3 pr-3 py-2 w-full">
+            <input type="text" id="tool-search-mobile" aria-label="Search tools" placeholder="Search..." class="bg-black border border-zinc-800 text-white text-xs rounded pl-3 pr-3 py-2 w-full">
             <a href="#" onclick="router.navigate('home'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Platform</a>
             <a href="#" onclick="router.navigate('tools'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Directory</a>
             <a href="#" onclick="router.navigate('about'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Enterprise</a>
