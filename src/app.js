@@ -929,11 +929,27 @@
                         <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Input Passphrase</label><input type="password" id="ps-i" class="premium-input font-mono text-xl py-4 text-center tracking-widest" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div>
                         <div class="p-6 bg-black border border-zinc-900 rounded-xl space-y-4">
                             <div class="flex justify-between text-[10px] font-mono tracking-widest uppercase"><span class="text-zinc-600">Metric Grade</span><span id="ps-m" class="font-bold text-white">NONE</span></div>
+                            <div class="flex justify-between text-[10px] font-mono tracking-widest uppercase"><span class="text-zinc-600">Entropy</span><span id="ps-e" class="font-bold text-white">&mdash;</span></div>
+                            <div class="flex justify-between text-[10px] font-mono tracking-widest uppercase"><span class="text-zinc-600">Est. Crack Time</span><span id="ps-t" class="font-bold text-white">&mdash;</span></div>
                             <div class="h-1.5 w-full bg-zinc-900 rounded overflow-hidden"><div id="ps-b" class="h-full bg-zinc-800 transition-all duration-500 w-0"></div></div>
                             <div class="text-[10px] font-mono text-zinc-500 leading-relaxed pt-2" id="ps-s">Awaiting input stream to calculate entropy density.</div>
                         </div>
                     </div>
                 `;
+                // Human-readable crack time from raw seconds (offline attack, ~10B guesses/sec).
+                const fmtCrack = (sec) => {
+                    if (!isFinite(sec) || sec < 1) return 'instantly';
+                    const units = [['millennium', 'millennia', 31557600000], ['century', 'centuries', 3155760000], ['year', 'years', 31557600], ['month', 'months', 2592000], ['day', 'days', 86400], ['hour', 'hours', 3600], ['minute', 'minutes', 60], ['second', 'seconds', 1]];
+                    if (sec / 31557600 >= 1e9) return 'over a billion years';
+                    for (const [one, many, div] of units) {
+                        if (sec >= div) {
+                            const n = sec / div;
+                            const v = n >= 100 ? Math.round(n) : Math.round(n * 10) / 10;
+                            return `${v.toLocaleString('en-US')} ${v === 1 ? one : many}`;
+                        }
+                    }
+                    return 'instantly';
+                };
                 document.getElementById('ps-i').oninput = (e) => {
                     const v = e.target.value; let sc = 0;
                     if(v.length >= 8) sc++; if(v.length >= 14) sc++; if(/[A-Z]/.test(v)) sc++; if(/[0-9]/.test(v)) sc++; if(/[^a-zA-Z0-9]/.test(v)) sc++;
@@ -942,6 +958,17 @@
                     b.style.width = (sc/5)*100 + '%';
                     b.className = `h-full transition-all duration-500 ${sc <= 2 ? 'bg-red-500' : sc === 3 ? 'bg-yellow-500' : 'bg-green-500'}`;
                     document.getElementById('ps-m').innerText = v ? grades[sc] : 'NONE';
+                    // Entropy bits + crack-time estimate from the character pool actually used.
+                    let pool = 0;
+                    if (/[a-z]/.test(v)) pool += 26;
+                    if (/[A-Z]/.test(v)) pool += 26;
+                    if (/[0-9]/.test(v)) pool += 10;
+                    if (/[^a-zA-Z0-9]/.test(v)) pool += 32;
+                    if (/[^\x00-\x7F]/.test(v)) pool += 128;
+                    const bits = pool ? v.length * Math.log2(pool) : 0;
+                    const secs = pool ? Math.pow(2, bits - 1) / 1e10 : 0;
+                    document.getElementById('ps-e').innerText = v ? `${Math.round(bits)} bits` : '—';
+                    document.getElementById('ps-t').innerText = v ? fmtCrack(secs) : '—';
                     document.getElementById('ps-s').innerText = v ? `String length: ${v.length}. Calculated entropy conditions met: ${sc}/5.` : 'Awaiting input stream...';
                 };
             },
