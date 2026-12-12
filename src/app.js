@@ -1444,35 +1444,73 @@
 
             // 23. Expense Tracker
             'expense-tracker': (c) => {
+                const EX_CATS = ['Operations', 'Software', 'Marketing', 'Travel', 'Utilities', 'Other'];
                 c.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                        <div class="col-span-2 space-y-6">
-                            <div class="flex gap-4"><input type="text" id="ex-d" class="premium-input flex-2 py-4" placeholder="Outflow description..."><input type="number" id="ex-c" class="premium-input flex-1 py-4 font-mono text-right" placeholder="0.00"><button id="ex-add" class="btn-primary px-6"><i class="fas fa-plus"></i></button></div>
-                            <div id="ex-list" class="space-y-3"></div>
+                    <div class="max-w-5xl mx-auto space-y-8">
+                        <div class="bg-black border border-zinc-900 rounded-2xl p-8 shadow-2xl grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="flex flex-col justify-center">
+                                <div class="text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Monthly Total · <span id="ex-month-label"></span></div>
+                                <div id="ex-month-tot" class="text-4xl font-bold text-white tracking-tighter">$0.00</div>
+                                <div id="ex-month-count" class="text-xs text-zinc-500 mt-2">No expenses this month</div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <div class="text-[10px] font-mono text-zinc-600 mb-4 uppercase tracking-widest">Category Summary (This Month)</div>
+                                <div id="ex-cat-summary" class="space-y-3"></div>
+                            </div>
                         </div>
-                        <div class="bg-black border border-zinc-900 rounded-2xl p-8 flex flex-col justify-center text-center h-48 sticky top-24 shadow-2xl">
-                            <div class="text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Total Outflows</div>
-                            <div id="ex-tot" class="text-4xl font-bold text-white tracking-tighter">$0.00</div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="col-span-2 space-y-6">
+                                <div class="flex flex-wrap gap-4"><input type="text" id="ex-d" class="premium-input flex-2 py-4" placeholder="Outflow description..." aria-label="Expense description"><input type="number" id="ex-c" class="premium-input flex-1 py-4 font-mono text-right" placeholder="0.00" min="0" step="0.01" aria-label="Expense amount"><select id="ex-cat" class="premium-input py-4" aria-label="Expense category">${EX_CATS.map(cat => `<option value="${cat}">${cat}</option>`).join('')}</select><input type="date" id="ex-date" class="premium-input py-4 font-mono" aria-label="Expense date"><button id="ex-add" class="btn-primary px-6" aria-label="Add expense"><i class="fas fa-plus"></i></button></div>
+                                <div id="ex-list" class="space-y-3"></div>
+                            </div>
+                            <div class="bg-black border border-zinc-900 rounded-2xl p-8 flex flex-col justify-center text-center h-48 sticky top-24 shadow-2xl">
+                                <div class="text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Total Outflows</div>
+                                <div id="ex-tot" class="text-4xl font-bold text-white tracking-tighter">$0.00</div>
+                            </div>
                         </div>
                     </div>
                 `;
+                const pad = (n) => String(n).padStart(2, '0');
+                const now = new Date();
+                const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+                const monthKey = today.slice(0, 7);
+                const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
                 let items = [];
+                try {
+                    const saved = JSON.parse(localStorage.getItem('px_expenses_v1') || '[]');
+                    if (Array.isArray(saved)) items = saved.filter(x => x && typeof x.d === 'string' && isFinite(x.c)).map(x => ({ d: x.d, c: Number(x.c), cat: EX_CATS.includes(x.cat) ? x.cat : 'Other', date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : today }));
+                } catch (e) { items = []; }
+                const save = () => localStorage.setItem('px_expenses_v1', JSON.stringify(items));
+                document.getElementById('ex-date').value = today;
+                document.getElementById('ex-month-label').innerText = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
                 const render = () => {
                     const l = document.getElementById('ex-list'); l.innerHTML = ''; let t = 0;
                     items.forEach((x, i) => {
                         t += x.c;
                         const d = document.createElement('div'); d.className = 'flex justify-between items-center p-4 bg-zinc-950 border border-zinc-800 rounded-xl';
-                        d.innerHTML = `<span class="text-white text-sm font-medium">${x.d}</span><div class="flex items-center gap-6"><span class="font-mono text-zinc-400 text-sm">$${x.c.toFixed(2)}</span><button class="text-zinc-700 hover:text-red-500" aria-label="Delete expense" onclick="Logic._exD(${i})"><i class="fas fa-times"></i></button></div>`;
+                        d.innerHTML = `<span><span class="block text-white text-sm font-medium">${esc(x.d)}</span><span class="block text-[11px] font-mono text-zinc-500 mt-1">${esc(x.cat)} · ${esc(x.date)}</span></span><div class="flex items-center gap-6"><span class="font-mono text-zinc-400 text-sm">$${x.c.toFixed(2)}</span><button class="text-zinc-700 hover:text-red-500" aria-label="Delete expense" onclick="Logic._exD(${i})"><i class="fas fa-times"></i></button></div>`;
                         l.appendChild(d);
                     });
                     document.getElementById('ex-tot').innerText = '$' + t.toFixed(2);
+                    const monthItems = items.filter(x => x.date.slice(0, 7) === monthKey);
+                    const monthTotal = monthItems.reduce((sum, x) => sum + x.c, 0);
+                    document.getElementById('ex-month-tot').innerText = '$' + monthTotal.toFixed(2);
+                    document.getElementById('ex-month-count').innerText = monthItems.length ? monthItems.length + (monthItems.length === 1 ? ' expense' : ' expenses') + ' this month' : 'No expenses this month';
+                    const byCat = {};
+                    monthItems.forEach(x => { byCat[x.cat] = (byCat[x.cat] || 0) + x.c; });
+                    const catRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+                    document.getElementById('ex-cat-summary').innerHTML = catRows.length ? catRows.map(([cat, amt]) => {
+                        const pct = monthTotal > 0 ? (amt / monthTotal) * 100 : 0;
+                        return `<div><div class="flex justify-between text-sm mb-1"><span class="text-zinc-300">${esc(cat)}</span><span class="font-mono text-zinc-400">$${amt.toFixed(2)} · ${pct.toFixed(0)}%</span></div><div class="h-1.5 bg-zinc-900 rounded-full overflow-hidden"><div class="h-full bg-violet-600 rounded-full" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+                    }).join('') : '<div class="text-sm text-zinc-500">Add an expense below and its category will appear here.</div>';
                 };
-                document.getElementById('ex-add').onclick = () => { const d = document.getElementById('ex-d').value.trim(), c = parseFloat(document.getElementById('ex-c').value); if(d && c) { items.push({d, c}); document.getElementById('ex-d').value = ''; document.getElementById('ex-c').value = ''; render(); } };
-                Logic._exD = (i) => { items.splice(i, 1); render(); };
+                document.getElementById('ex-add').onclick = () => { const d = document.getElementById('ex-d').value.trim(), amt = parseFloat(document.getElementById('ex-c').value), cat = document.getElementById('ex-cat').value, date = document.getElementById('ex-date').value || today; if (d && amt > 0) { items.push({ d, c: amt, cat, date }); save(); document.getElementById('ex-d').value = ''; document.getElementById('ex-c').value = ''; render(); } };
+                Logic._exD = (i) => { items.splice(i, 1); save(); render(); };
+                render();
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
-                    EnterprisePDF.export('Expense Audit', { columns: ["EXPENDITURE SIGNATURE", "OUTFLOW"], rows: items.map(x => [x.d, '$'+x.c.toFixed(2)]), summary: [{ k: "TOTAL BALANCE DEBITS:", v: document.getElementById('ex-tot').innerText, bold: true }] });
+                    EnterprisePDF.export('Expense Audit', { columns: ["EXPENDITURE SIGNATURE", "CATEGORY", "DATE", "OUTFLOW"], rows: items.map(x => [x.d, x.cat, x.date, '$'+x.c.toFixed(2)]), summary: [{ k: "MONTHLY TOTAL:", v: document.getElementById('ex-month-tot').innerText }, { k: "TOTAL BALANCE DEBITS:", v: document.getElementById('ex-tot').innerText, bold: true }] });
                 };
             },
 
