@@ -340,23 +340,39 @@
             'cgpa-calc': (el) => {
                 el.innerHTML = `
                     <div id="semester-stack" class="space-y-4 mb-8"></div>
-                    <div class="flex justify-between items-center border-t border-zinc-900 pt-6">
+                    <div class="flex flex-wrap justify-between items-start gap-6 border-t border-zinc-900 pt-6">
                         <button id="add-semester-btn" class="text-xs font-mono text-zinc-500 hover:text-white uppercase tracking-widest transition-colors"><i class="fas fa-plus mr-1"></i> Term</button>
-                        <div class="text-right">
-                            <div class="text-[10px] text-zinc-600 font-mono mb-1 tracking-widest uppercase">Cumulative CGPA</div>
-                            <div class="text-5xl font-bold tracking-tighter text-white" id="cgpa-val">0.00</div>
+                        <div class="flex flex-wrap items-start gap-8 ml-auto">
+                            <div class="text-right">
+                                <div class="text-[10px] text-zinc-600 font-mono mb-2 tracking-widest uppercase">Per-Term GPA</div>
+                                <div id="per-term-gpa-list" class="space-y-1 font-mono text-xs text-zinc-400" aria-live="polite"></div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] text-zinc-600 font-mono mb-1 tracking-widest uppercase">Cumulative CGPA</div>
+                                <div class="text-5xl font-bold tracking-tighter text-white" id="cgpa-val">0.00</div>
+                            </div>
                         </div>
                     </div>
                 `;
                 let semesters = [{ credits: 0, gpa: 0 }];
                 const calc = () => {
                     let totalC = 0, totalG = 0;
-                    document.querySelectorAll('.sem-row').forEach(row => {
+                    const perTerm = [];
+                    document.querySelectorAll('.sem-row').forEach((row, i) => {
                         const c = parseFloat(row.querySelector('.sc').value) || 0;
                         const g = parseFloat(row.querySelector('.sg').value) || 0;
+                        if (semesters[i]) { semesters[i].credits = c; semesters[i].gpa = g; }
                         totalC += c; totalG += (c * g);
+                        perTerm.push({ term: i + 1, credits: c, gpa: g });
                     });
                     document.getElementById('cgpa-val').innerText = totalC > 0 ? (totalG / totalC).toFixed(2) : '0.00';
+                    const list = document.getElementById('per-term-gpa-list');
+                    if (list) list.innerHTML = perTerm.map(t => `
+                        <div class="flex justify-end gap-3">
+                            <span class="text-zinc-600 tracking-widest">T-0${t.term}</span>
+                            <span class="text-white font-bold w-10">${t.gpa > 0 ? t.gpa.toFixed(2) : '0.00'}</span>
+                            <span class="text-zinc-600 w-16">${t.credits > 0 ? t.credits + ' credits' : '— credits'}</span>
+                        </div>`).join('');
                 };
                 const render = () => {
                     document.getElementById('semester-stack').innerHTML = semesters.map((s, i) => `
@@ -364,13 +380,19 @@
                             <div class="font-mono text-[10px] text-zinc-600 w-12 tracking-widest">T-0${i+1}</div>
                             <input type="number" class="premium-input sc flex-1" placeholder="Credits" value="${s.credits||''}">
                             <input type="number" class="premium-input sg flex-1" placeholder="GPA" value="${s.gpa||''}" step="0.01">
-                            <button aria-label="Remove semester" class="text-zinc-700 hover:text-red-500 px-2 transition-colors" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                            <button aria-label="Remove semester" data-remove-semester="${i}" class="text-zinc-700 hover:text-red-500 px-2 transition-colors"><i class="fas fa-times"></i></button>
                         </div>
                     `).join('');
                     document.querySelectorAll('.sc, .sg').forEach(inp => inp.addEventListener('input', calc));
+                    document.querySelectorAll('[data-remove-semester]').forEach(btn => btn.addEventListener('click', () => {
+                        calc();
+                        semesters.splice(parseInt(btn.getAttribute('data-remove-semester'), 10), 1);
+                        if (semesters.length === 0) semesters.push({ credits: 0, gpa: 0 });
+                        render(); calc();
+                    }));
                 };
-                document.getElementById('add-semester-btn').onclick = () => { semesters.push({ credits: 0, gpa: 0 }); render(); };
-                render();
+                document.getElementById('add-semester-btn').onclick = () => { calc(); semesters.push({ credits: 0, gpa: 0 }); render(); calc(); };
+                render(); calc();
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
