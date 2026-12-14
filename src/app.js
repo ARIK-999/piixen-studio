@@ -417,7 +417,15 @@
                         </div>
                     </div>
                 `;
-                let courses = [{ credits: 0, gradePoints: 0 }];
+                // 4.0-scale grade presets: picking a letter grade fills in its points.
+                const GRADE_PRESETS = [
+                    { grade: 'A+', points: 4.00 }, { grade: 'A', points: 4.00 }, { grade: 'A-', points: 3.70 },
+                    { grade: 'B+', points: 3.30 }, { grade: 'B', points: 3.00 }, { grade: 'B-', points: 2.70 },
+                    { grade: 'C+', points: 2.30 }, { grade: 'C', points: 2.00 }, { grade: 'C-', points: 1.70 },
+                    { grade: 'D+', points: 1.30 }, { grade: 'D', points: 1.00 }, { grade: 'F', points: 0.00 }
+                ];
+                let courses = [{ name: '', credits: '', grade: '', gradePoints: '' }];
+                const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
                 const calc = () => {
                     let totalC = 0, totalG = 0;
                     document.querySelectorAll('.crs-row').forEach(row => {
@@ -427,25 +435,64 @@
                     });
                     document.getElementById('term-gpa-val').innerText = totalC > 0 ? (totalG / totalC).toFixed(2) : '0.00';
                 };
+                // Keep entered values when rows are added/removed (re-rendering used to wipe them).
+                const syncCourses = () => {
+                    const rows = document.querySelectorAll('.crs-row');
+                    if (rows.length) courses = Array.from(rows).map(row => ({
+                        name: row.querySelector('.cn').value,
+                        credits: row.querySelector('.cc').value,
+                        grade: row.querySelector('.cg').value,
+                        gradePoints: row.querySelector('.cp').value
+                    }));
+                };
                 const render = () => {
                     document.getElementById('course-stack').innerHTML = courses.map((c, i) => `
-                        <div class="crs-row flex gap-4 items-center bg-black p-4 rounded-lg border border-zinc-900">
-                            <input type="text" class="premium-input flex-2" placeholder="Course Name">
-                            <input type="number" class="premium-input cc flex-1" placeholder="Credits" value="${c.credits||''}">
-                            <input type="number" class="premium-input cp flex-1" placeholder="Points" value="${c.gradePoints||''}" step="0.01">
-                            <button aria-label="Remove course" class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                        <div class="crs-row flex flex-wrap gap-4 items-center bg-black p-4 rounded-lg border border-zinc-900">
+                            <input type="text" class="premium-input cn flex-2" placeholder="Course Name" value="${escAttr(c.name)}">
+                            <input type="number" class="premium-input cc flex-1" placeholder="Credits" value="${escAttr(c.credits)}">
+                            <select class="premium-input cg flex-1" aria-label="Grade preset (4.0 scale)">
+                                <option value="" ${!c.grade ? 'selected' : ''}>Grade</option>
+                                ${GRADE_PRESETS.map(g => `<option value="${g.grade}" ${c.grade === g.grade ? 'selected' : ''}>${g.grade} · ${g.points.toFixed(2)}</option>`).join('')}
+                            </select>
+                            <input type="number" class="premium-input cp flex-1" placeholder="Points" value="${escAttr(c.gradePoints)}" step="0.01" min="0" max="4">
+                            <button aria-label="Remove course" class="crs-remove text-zinc-700 hover:text-red-500 px-2"><i class="fas fa-times"></i></button>
                         </div>
                     `).join('');
-                    document.querySelectorAll('.cc, .cp').forEach(inp => inp.addEventListener('input', calc));
+                    document.querySelectorAll('.crs-row').forEach((row, i) => {
+                        const gradeSel = row.querySelector('.cg');
+                        const pointsInp = row.querySelector('.cp');
+                        gradeSel.addEventListener('change', () => {
+                            const preset = GRADE_PRESETS.find(g => g.grade === gradeSel.value);
+                            if (preset) pointsInp.value = preset.points.toFixed(2);
+                            calc();
+                        });
+                        pointsInp.addEventListener('input', () => {
+                            // Reflect a manually typed value in the picker when it matches one preset.
+                            const typed = parseFloat(pointsInp.value);
+                            const current = GRADE_PRESETS.find(g => g.grade === gradeSel.value);
+                            if (!(current && current.points === typed)) {
+                                const matches = GRADE_PRESETS.filter(g => g.points === typed);
+                                gradeSel.value = matches.length === 1 ? matches[0].grade : '';
+                            }
+                            calc();
+                        });
+                        row.querySelector('.cc').addEventListener('input', calc);
+                        row.querySelector('.crs-remove').addEventListener('click', () => {
+                            syncCourses();
+                            courses.splice(i, 1);
+                            if (courses.length === 0) courses.push({ name: '', credits: '', grade: '', gradePoints: '' });
+                            render(); calc();
+                        });
+                    });
                 };
-                document.getElementById('add-course-btn').onclick = () => { courses.push({ credits: 0, gradePoints: 0 }); render(); };
-                render();
+                document.getElementById('add-course-btn').onclick = () => { syncCourses(); courses.push({ name: '', credits: '', grade: '', gradePoints: '' }); render(); calc(); };
+                render(); calc();
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
-                    const rows = Array.from(document.querySelectorAll('.crs-row')).map((r, i) => [r.querySelector('input[type="text"]').value || `Course 0${i+1}`, r.querySelector('.cc').value||'0', r.querySelector('.cp').value||'0.00']);
+                    const rows = Array.from(document.querySelectorAll('.crs-row')).map((r, i) => [r.querySelector('input[type="text"]').value || `Course 0${i+1}`, r.querySelector('.cc').value||'0', r.querySelector('.cg').value||'—', r.querySelector('.cp').value||'0.00']);
                     EnterprisePDF.export('Term GPA Report', {
-                        columns: ["COURSE IDENTIFIER", "CREDITS", "POINTS"],
+                        columns: ["COURSE IDENTIFIER", "CREDITS", "GRADE", "POINTS"],
                         rows: rows,
                         summary: [{ k: "COMPUTED GPA:", v: document.getElementById('term-gpa-val').innerText, bold: true }]
                     });
