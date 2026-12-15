@@ -505,40 +505,82 @@
                     <div class="max-w-md mx-auto space-y-6">
                         <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Classes Logged</label><input type="number" id="at-held" class="premium-input text-2xl font-bold py-4 text-center" value="0"></div>
                         <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Classes Attended</label><input type="number" id="at-attended" class="premium-input text-2xl font-bold py-4 text-center" value="0"></div>
-                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Secure Threshold %</label><input type="number" id="at-target" class="premium-input text-2xl font-bold py-4 text-center border-zinc-700" value="75"></div>
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Secure Threshold %</label><input type="number" id="at-target" class="premium-input text-2xl font-bold py-4 text-center border-zinc-700" value="75" min="0" max="100"></div>
+                        <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Classes Remaining (optional)</label><input type="number" id="at-remaining" class="premium-input text-2xl font-bold py-4 text-center" placeholder="—" min="0"></div>
                         <button id="calc-at-btn" class="btn-primary w-full py-4 text-sm mt-4">Compile Analysis</button>
                         
                         <div id="at-analysis-panel" class="hidden pt-8 border-t border-zinc-900 mt-8 text-center animate-blur-reveal">
                             <div class="text-[10px] font-mono text-zinc-600 mb-2 tracking-widest uppercase">Current Ratio</div>
                             <div id="at-ratio-output" class="text-6xl font-bold text-white mb-4 tracking-tighter">0.00%</div>
                             <div id="at-statement" class="text-sm text-zinc-400 p-4 bg-zinc-900 rounded-lg border border-zinc-800"></div>
+                            <div id="at-target-plan" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-left"></div>
                         </div>
                     </div>
                 `;
-                document.getElementById('calc-at-btn').onclick = () => {
-                    const held = parseFloat(document.getElementById('at-held').value) || 0;
-                    const attended = parseFloat(document.getElementById('at-attended').value) || 0;
-                    const target = parseFloat(document.getElementById('at-target').value) || 0;
-                    if (!held || attended > held) { UI.showToast("Invalid parameters"); return; }
+                // Target-classes calculator: how many classes must be attended to reach X%.
+                // Closed-form math (the old loop never terminated for a 100% target).
+                const calcAttendance = (showToast) => {
+                    const held = Math.floor(parseFloat(document.getElementById('at-held').value)) || 0;
+                    const attended = Math.floor(parseFloat(document.getElementById('at-attended').value)) || 0;
+                    const target = parseFloat(document.getElementById('at-target').value);
+                    const remainingRaw = document.getElementById('at-remaining').value.trim();
+                    const remaining = remainingRaw === '' ? null : Math.floor(parseFloat(remainingRaw));
+                    if (!held || attended < 0 || attended > held || !(target >= 0 && target <= 100) || (remaining !== null && !(remaining >= 0))) {
+                        if (showToast) UI.showToast("Invalid parameters");
+                        return false;
+                    }
 
                     const ratio = (attended / held) * 100;
                     const out = document.getElementById('at-ratio-output');
                     out.innerText = ratio.toFixed(2) + '%';
                     out.className = `text-6xl font-bold mb-4 tracking-tighter ${ratio >= target ? 'text-white' : 'text-red-500'}`;
-                    
-                    let statement = '';
+
+                    // Consecutive classes to attend from now to reach the target.
+                    let mustAttend = 0, canMiss = 0, reachable = true;
                     if (ratio >= target) {
-                        let missCount = 0;
-                        while ((attended / (held + missCount + 1)) * 100 >= target) missCount++;
-                        statement = `Threshold secure. You may skip the next <span class="text-white font-bold">${missCount}</span> classes.`;
+                        // Largest m with attended / (held + m) >= target%.
+                        canMiss = target > 0 ? Math.max(0, Math.floor((100 * attended) / target - held)) : Infinity;
+                    } else if (target >= 100) {
+                        reachable = false; // a missed class can never be undone at 100%
                     } else {
-                        let req = 0;
-                        while (((attended + req) / (held + req)) * 100 < target) req++;
-                        statement = `Deficit detected. Must attend next <span class="text-white font-bold">${req}</span> consecutive classes.`;
+                        // Smallest n with (attended + n) / (held + n) >= target%.
+                        mustAttend = Math.ceil((target * held - 100 * attended) / (100 - target));
+                    }
+
+                    let statement = '';
+                    if (!reachable) {
+                        statement = `A <span class="text-white font-bold">100%</span> target is no longer reachable after a missed class. Lower the threshold to see the classes needed.`;
+                    } else if (mustAttend > 0) {
+                        statement = `Deficit detected. Must attend next <span class="text-white font-bold">${mustAttend}</span> consecutive class${mustAttend === 1 ? '' : 'es'} to reach <span class="text-white font-bold">${target}%</span>.`;
+                    } else {
+                        statement = `Threshold secure. You may skip the next <span class="text-white font-bold">${canMiss === Infinity ? 'any number of' : canMiss}</span> class${canMiss === 1 ? '' : 'es'} and stay at or above <span class="text-white font-bold">${target}%</span>.`;
                     }
                     document.getElementById('at-statement').innerHTML = statement;
+
+                    const card = (label, value) => `<div class="p-4 bg-zinc-950 rounded-lg border border-zinc-900"><div class="text-[10px] font-mono text-zinc-600 mb-1 tracking-widest uppercase">${label}</div><div class="text-2xl font-bold text-white">${value}</div></div>`;
+                    const cards = [card('Must attend in a row', reachable ? mustAttend : '—')];
+                    if (remaining !== null) {
+                        // Of the remaining classes, smallest k with (attended + k) / (held + remaining) >= target%.
+                        const needOfRemaining = Math.max(0, Math.ceil((target * (held + remaining)) / 100 - attended));
+                        const bestPossible = ((attended + remaining) / (held + remaining)) * 100;
+                        if (needOfRemaining > remaining) {
+                            cards.push(card(`Of ${remaining} remaining`, 'Not enough'));
+                            cards.push(card('Best possible', bestPossible.toFixed(2) + '%'));
+                        } else {
+                            cards.push(card(`Attend of ${remaining} left`, needOfRemaining));
+                            cards.push(card('Can still miss', remaining - needOfRemaining));
+                        }
+                    } else {
+                        cards.push(card('Can skip in a row', canMiss === Infinity ? '∞' : canMiss));
+                        cards.push(card('Target', target + '%'));
+                    }
+                    document.getElementById('at-target-plan').innerHTML = cards.join('');
                     document.getElementById('at-analysis-panel').classList.remove('hidden');
+                    return true;
                 };
+                document.getElementById('calc-at-btn').onclick = () => calcAttendance(true);
+                ['at-held', 'at-attended', 'at-target', 'at-remaining'].forEach(id =>
+                    document.getElementById(id).addEventListener('input', () => calcAttendance(false)));
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
@@ -548,7 +590,9 @@
                             ["Classes Logged", document.getElementById('at-held').value],
                             ["Classes Attended", document.getElementById('at-attended').value],
                             ["Current Ratio", document.getElementById('at-ratio-output').innerText],
-                            ["Threshold Target", document.getElementById('at-target').value + '%']
+                            ["Threshold Target", document.getElementById('at-target').value + '%'],
+                            ["Classes Remaining", document.getElementById('at-remaining').value || '—'],
+                            ["Target Plan", document.getElementById('at-target-plan').innerText.replace(/\s+/g, ' ').trim() || '—']
                         ],
                         summary: [{ k: "ANALYSIS:", v: document.getElementById('at-statement').innerText.replace(/<[^>]*>?/gm, ''), bold: true }]
                     });
