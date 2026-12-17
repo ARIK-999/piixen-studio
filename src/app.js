@@ -616,11 +616,13 @@
                         <div class="bg-black border border-zinc-900 rounded-xl p-8 flex flex-col justify-center text-center sticky top-24 h-64">
                             <div class="text-[10px] font-mono text-zinc-600 tracking-widest uppercase mb-3">Projected Grade</div>
                             <div id="predicted-grade" class="text-5xl font-bold text-white tracking-tighter">0.00%</div>
-                            <div id="grade-warn" class="text-[10px] text-red-500 mt-4 font-mono hidden">WEIGHTS EXCEED 100%</div>
+                            <div id="grade-weight-total" class="text-[10px] text-zinc-500 mt-4 font-mono tracking-widest uppercase">Total weight 0.00% / 100%</div>
+                            <div id="grade-warn" role="alert" class="text-[10px] text-red-500 mt-2 font-mono hidden">WEIGHTS MUST TOTAL 100%</div>
                         </div>
                     </div>
                 `;
                 let grades = [{ n: 'Midterm', s: 80, w: 30 }, { n: 'Final', s: 90, w: 40 }];
+                const fmtWeight = (v) => (Math.round(v * 100) / 100).toString();
                 const calc = () => {
                     let score = 0, weight = 0;
                     document.querySelectorAll('.gr-row').forEach(row => {
@@ -629,30 +631,63 @@
                         score += (s * (w / 100)); weight += w;
                     });
                     document.getElementById('predicted-grade').innerText = score.toFixed(2) + '%';
-                    document.getElementById('grade-warn').style.display = weight > 100 ? 'block' : 'none';
+                    const totalEl = document.getElementById('grade-weight-total');
+                    const warnEl = document.getElementById('grade-warn');
+                    const diff = weight - 100;
+                    totalEl.innerText = 'Total weight ' + fmtWeight(weight) + '% / 100%';
+                    if (Math.abs(diff) < 0.005) {
+                        totalEl.style.color = '#22c55e';
+                        warnEl.style.display = 'none';
+                    } else {
+                        totalEl.style.color = '#ef4444';
+                        warnEl.innerText = diff < 0
+                            ? 'WEIGHTS TOTAL ' + fmtWeight(weight) + '% — ' + fmtWeight(-diff) + '% UNACCOUNTED'
+                            : 'WEIGHTS TOTAL ' + fmtWeight(weight) + '% — ' + fmtWeight(diff) + '% OVER 100%';
+                        warnEl.style.display = 'block';
+                    }
+                    return weight;
+                };
+                const syncGrades = () => {
+                    const rows = document.querySelectorAll('.gr-row');
+                    if (rows.length) grades = Array.from(rows).map(row => ({
+                        n: row.querySelector('.gn').value,
+                        s: row.querySelector('.gs').value,
+                        w: row.querySelector('.gw').value
+                    }));
                 };
                 const render = () => {
-                    document.getElementById('grade-rows-stack').innerHTML = grades.map(g => `
+                    document.getElementById('grade-rows-stack').innerHTML = grades.map((g, idx) => `
                         <div class="gr-row flex gap-3 items-center bg-zinc-950 p-3 rounded-lg border border-zinc-800">
                             <input type="text" class="premium-input gn flex-2" placeholder="Task Name" value="${g.n}">
                             <input type="number" class="premium-input gs flex-1 text-center" placeholder="0" value="${g.s}">
                             <input type="number" class="premium-input gw flex-1 text-center" placeholder="0" value="${g.w}">
-                            <button aria-label="Remove grade row" class="text-zinc-700 hover:text-red-500 px-2" onclick="this.parentElement.remove(); calc();"><i class="fas fa-times"></i></button>
+                            <button aria-label="Remove grade row" data-idx="${idx}" class="gr-remove text-zinc-700 hover:text-red-500 px-2"><i class="fas fa-times"></i></button>
                         </div>
                     `).join('');
                     document.querySelectorAll('.gs, .gw').forEach(i => i.addEventListener('input', calc));
+                    document.querySelectorAll('.gr-remove').forEach(btn => btn.onclick = () => {
+                        syncGrades();
+                        grades.splice(parseInt(btn.dataset.idx, 10), 1);
+                        render();
+                    });
                     calc();
                 };
-                document.getElementById('add-grade-row').onclick = () => { grades.push({ n: '', s: 0, w: 0 }); render(); };
+                document.getElementById('add-grade-row').onclick = () => { syncGrades(); grades.push({ n: '', s: 0, w: 0 }); render(); };
                 render();
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
                     const rows = Array.from(document.querySelectorAll('.gr-row')).map(r => [r.querySelector('.gn').value||'Task', r.querySelector('.gs').value+'%', r.querySelector('.gw').value+'%']);
+                    const totalWeight = calc();
+                    const summary = [
+                        { k: "TOTAL WEIGHT:", v: fmtWeight(totalWeight) + '% / 100%' },
+                        { k: "PROJECTED TOTAL:", v: document.getElementById('predicted-grade').innerText, bold: true }
+                    ];
+                    if (Math.abs(totalWeight - 100) >= 0.005) summary.push({ k: "WARNING:", v: document.getElementById('grade-warn').innerText, bold: true });
                     EnterprisePDF.export('Assessment Projection', {
                         columns: ["ASSESSMENT BLOCK", "SCORE", "WEIGHT"],
                         rows: rows,
-                        summary: [{ k: "PROJECTED TOTAL:", v: document.getElementById('predicted-grade').innerText, bold: true }]
+                        summary: summary
                     });
                 };
             },
