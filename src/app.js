@@ -11,7 +11,7 @@
             { id: 'gpa-calc', cat: 'student', title: 'Term GPA Estimator', icon: 'fa-calculator', desc: 'Predict individual term grades against precise weight assignments.', hasPdf: true },
             { id: 'attendance-calc', cat: 'student', title: 'Attendance Matrix', icon: 'fa-clipboard-user', desc: 'Track absence limits, attendance percentage, and target thresholds.', hasPdf: true },
             { id: 'grade-calc', cat: 'student', title: 'Assessment Predictor', icon: 'fa-check-double', desc: 'Weigh assignments, quiz blocks, and midterms against final marks.', hasPdf: true },
-            { id: 'percentage-calc', cat: 'student', title: 'Percentage Logic', icon: 'fa-percent', desc: 'Perform multi-direction percentage calculations instantly.', hasPdf: false },
+            { id: 'percentage-calc', cat: 'student', title: 'Percentage Logic', icon: 'fa-percent', desc: 'Perform multi-direction percentage calculations instantly.', hasPdf: true },
             { id: 'scientific-calc', cat: 'student', title: 'Scientific Calculator', icon: 'fa-square-root-variable', desc: 'Mathematical compiler with trigonometry, logarithms, and powers.', hasPdf: false },
             { id: 'study-planner', cat: 'student', title: 'Kanban Planner', icon: 'fa-list-check', desc: 'Organize study lists, curriculum task status, and milestone timelines.', hasPdf: true },
             { id: 'routine-planner', cat: 'student', title: 'Routine Matrix', icon: 'fa-table-cells', desc: 'Tabular time routing framework with automatic browser caching.', hasPdf: true },
@@ -725,6 +725,22 @@
                 };
                 document.getElementById('pc-p1').oninput = r1; document.getElementById('pc-v1').oninput = r1;
                 document.getElementById('pc-p2').oninput = r2; document.getElementById('pc-v2').oninput = r2;
+
+                const pdfBtn = document.getElementById('global-action-pdf');
+                if(pdfBtn) pdfBtn.onclick = () => {
+                    r1(); r2();
+                    const p1 = parseFloat(document.getElementById('pc-p1').value) || 0;
+                    const v1 = parseFloat(document.getElementById('pc-v1').value) || 0;
+                    const p2 = parseFloat(document.getElementById('pc-p2').value) || 0;
+                    const v2 = parseFloat(document.getElementById('pc-v2').value) || 0;
+                    EnterprisePDF.export('Percentage Logic Report', {
+                        columns: ["CALCULATION", "RESULT"],
+                        rows: [
+                            [p1 + '% of ' + v1, document.getElementById('pc-res1').innerText],
+                            [p2 + ' is what % of ' + v2, document.getElementById('pc-res2').innerText]
+                        ]
+                    });
+                };
             },
 
             // 6. Scientific Calculator
