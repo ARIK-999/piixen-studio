@@ -778,9 +778,44 @@
                             <button class="btn-secondary sc-btn border-zinc-800">.</button>
                             <button class="btn-primary sc-btn col-span-2">=</button>
                         </div>
+                        <div class="mt-6 border-t border-zinc-900 pt-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest">History</h3>
+                                <button id="sc-history-clear" class="text-[10px] font-mono text-zinc-600 hover:text-red-500 uppercase tracking-widest">Clear</button>
+                            </div>
+                            <div id="sc-history" class="space-y-2"></div>
+                        </div>
                     </div>
                 `;
                 const scr = document.getElementById('sc-screen');
+                let history = [];
+                try { history = JSON.parse(localStorage.getItem('px_sc_history_v1') || '[]'); } catch(e) { history = []; }
+                if (!Array.isArray(history)) history = [];
+                const renderHistory = () => {
+                    const box = document.getElementById('sc-history');
+                    box.innerHTML = '';
+                    if (!history.length) {
+                        const empty = document.createElement('p');
+                        empty.className = 'text-xs text-zinc-600 font-mono';
+                        empty.innerText = 'No calculations yet.';
+                        box.appendChild(empty);
+                        return;
+                    }
+                    history.forEach(entry => {
+                        const row = document.createElement('button');
+                        row.className = 'w-full text-right font-mono text-sm text-zinc-400 hover:text-white bg-zinc-950 border border-zinc-900 rounded px-3 py-2';
+                        row.innerText = entry.expr + ' = ' + entry.result;
+                        row.setAttribute('aria-label', 'Restore calculation ' + entry.expr);
+                        row.onclick = () => { scr.value = entry.expr; };
+                        box.appendChild(row);
+                    });
+                };
+                document.getElementById('sc-history-clear').onclick = () => {
+                    history = [];
+                    localStorage.removeItem('px_sc_history_v1');
+                    renderHistory();
+                };
+                renderHistory();
                 document.querySelectorAll('.sc-btn').forEach(btn => {
                     btn.onclick = () => {
                         const v = btn.innerText;
@@ -790,7 +825,12 @@
                                 let expr = scr.value.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos')
                                                     .replace(/tan/g, 'Math.tan').replace(/log/g, 'Math.log10')
                                                     .replace(/ln/g, 'Math.log').replace(/\^/g, '**');
-                                scr.value = eval(expr);
+                                const result = eval(expr);
+                                history.unshift({ expr: scr.value, result: String(result) });
+                                history = history.slice(0, 20);
+                                localStorage.setItem('px_sc_history_v1', JSON.stringify(history));
+                                renderHistory();
+                                scr.value = result;
                             } catch(e) { scr.value = 'ERROR'; }
                         } else {
                             if (scr.value === '0' || scr.value === 'ERROR') scr.value = v;
