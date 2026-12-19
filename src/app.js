@@ -847,16 +847,22 @@
                         <input type="text" id="std-task" class="premium-input flex-1 py-4 text-base" placeholder="Define a curriculum objective...">
                         <button id="add-std" class="btn-primary px-8"><i class="fas fa-arrow-right"></i></button>
                     </div>
+                    <div class="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filter tasks by status">
+                        <button class="btn-secondary std-filter" data-filter="all" aria-pressed="true">All <span data-count="all"></span></button>
+                        <button class="btn-secondary std-filter" data-filter="p" aria-pressed="false">To do <span data-count="p"></span></button>
+                        <button class="btn-secondary std-filter" data-filter="a" aria-pressed="false">Doing <span data-count="a"></span></button>
+                        <button class="btn-secondary std-filter" data-filter="r" aria-pressed="false">Done <span data-count="r"></span></button>
+                    </div>
                     <div id="std-board" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="bg-black border border-zinc-900 rounded-xl p-5">
+                        <div class="bg-black border border-zinc-900 rounded-xl p-5" id="std-col-p">
                             <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-4 border-b border-zinc-900 pb-2">Pending</h3>
                             <div class="space-y-3" id="std-p"></div>
                         </div>
-                        <div class="bg-black border border-zinc-900 rounded-xl p-5">
+                        <div class="bg-black border border-zinc-900 rounded-xl p-5" id="std-col-a">
                             <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-4 border-b border-zinc-900 pb-2 text-white">Active</h3>
                             <div class="space-y-3" id="std-a"></div>
                         </div>
-                        <div class="bg-black border border-zinc-900 rounded-xl p-5 opacity-70">
+                        <div class="bg-black border border-zinc-900 rounded-xl p-5 opacity-70" id="std-col-r">
                             <h3 class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-4 border-b border-zinc-900 pb-2">Resolved</h3>
                             <div class="space-y-3" id="std-r"></div>
                         </div>
@@ -864,6 +870,28 @@
                 `;
                 let tasks = JSON.parse(localStorage.getItem('px_study_v2') || '[]');
                 const save = () => localStorage.setItem('px_study_v2', JSON.stringify(tasks));
+                // Status filter: 'all', or one column ('p' To do / 'a' Doing / 'r' Done).
+                let filter = localStorage.getItem('px_study_filter') || 'all';
+                if (!['all', 'p', 'a', 'r'].includes(filter)) filter = 'all';
+                const applyFilter = () => {
+                    ['p', 'a', 'r'].forEach(st => {
+                        document.getElementById('std-col-' + st).classList.toggle('hidden', filter !== 'all' && filter !== st);
+                    });
+                    document.getElementById('std-board').className = 'grid grid-cols-1 gap-6 ' + (filter === 'all' ? 'md:grid-cols-3' : 'md:grid-cols-1');
+                    document.querySelectorAll('.std-filter').forEach(b => {
+                        const active = b.dataset.filter === filter;
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        b.classList.toggle('text-white', active);
+                        b.classList.toggle('border-zinc-500', active);
+                    });
+                    document.querySelectorAll('[data-count]').forEach(sp => {
+                        const n = sp.dataset.count === 'all' ? tasks.length : tasks.filter(t => t.s === sp.dataset.count).length;
+                        sp.textContent = '(' + n + ')';
+                    });
+                };
+                document.querySelectorAll('.std-filter').forEach(b => {
+                    b.onclick = () => { filter = b.dataset.filter; localStorage.setItem('px_study_filter', filter); applyFilter(); };
+                });
                 
                 const render = () => {
                     const p = document.getElementById('std-p'); const a = document.getElementById('std-a'); const r = document.getElementById('std-r');
@@ -881,6 +909,7 @@
                         `;
                         if (t.s === 'p') p.appendChild(c); else if (t.s === 'a') a.appendChild(c); else r.appendChild(c);
                     });
+                    applyFilter();
                 };
                 
                 document.getElementById('add-std').onclick = () => {
