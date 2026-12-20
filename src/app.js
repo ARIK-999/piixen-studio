@@ -1031,15 +1031,131 @@
                         <button id="jf-min" class="btn-secondary"><i class="fas fa-compress-alt mr-2"></i> Minify</button>
                         <button id="jf-copy" class="btn-secondary ml-auto" aria-label="Copy formatted JSON"><i class="fas fa-copy"></i></button>
                     </div>
+                    <p id="jf-status" class="text-xs font-mono mt-4" aria-live="polite"></p>
                 `;
-                const run = (min) => {
+                // Browsers report parse failures differently: Chrome gives a
+                // character position for some errors (newer versions also
+                // line/column) but none for "Unexpected token" errors,
+                // Firefox gives line/column, Safari may give neither.
+                // Normalise whatever is available to { pos, line, column },
+                // falling back to a small scanner that re-walks the input
+                // and returns the index of the first syntax error.
+                const findJsonError = (input) => {
+                    let i = 0;
+                    const fail = () => { throw i; };
+                    const skipWs = () => { while (i < input.length && ' \t\n\r'.includes(input[i])) i++; };
+                    const parseString = () => {
+                        if (input[i] !== '"') fail();
+                        i++;
+                        while (i < input.length) {
+                            const ch = input[i];
+                            if (ch === '"') { i++; return; }
+                            if (ch < ' ') fail();
+                            if (ch === '\\') {
+                                i++;
+                                if ('"\\/bfnrt'.includes(input[i])) i++;
+                                else if (input[i] === 'u' && /^[0-9a-fA-F]{4}$/.test(input.slice(i + 1, i + 5))) i += 5;
+                                else fail();
+                            } else i++;
+                        }
+                        fail();
+                    };
+                    const parseNumber = () => {
+                        const m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(input.slice(i));
+                        if (!m) fail();
+                        i += m[0].length;
+                    };
+                    const parseLiteral = (word) => {
+                        for (let k = 0; k < word.length; k++) {
+                            if (input[i + k] !== word[k]) { i += k; fail(); }
+                        }
+                        i += word.length;
+                    };
+                    const parseValue = () => {
+                        skipWs();
+                        const ch = input[i];
+                        if (ch === '{') {
+                            i++; skipWs();
+                            if (input[i] === '}') { i++; return; }
+                            while (true) {
+                                skipWs(); parseString(); skipWs();
+                                if (input[i] !== ':') fail();
+                                i++; parseValue(); skipWs();
+                                if (input[i] === ',') { i++; continue; }
+                                if (input[i] === '}') { i++; return; }
+                                fail();
+                            }
+                        } else if (ch === '[') {
+                            i++; skipWs();
+                            if (input[i] === ']') { i++; return; }
+                            while (true) {
+                                parseValue(); skipWs();
+                                if (input[i] === ',') { i++; continue; }
+                                if (input[i] === ']') { i++; return; }
+                                fail();
+                            }
+                        } else if (ch === '"') parseString();
+                        else if (ch === 't') parseLiteral('true');
+                        else if (ch === 'f') parseLiteral('false');
+                        else if (ch === 'n') parseLiteral('null');
+                        else if (ch === '-' || (ch >= '0' && ch <= '9')) parseNumber();
+                        else fail();
+                    };
                     try {
-                        const o = document.getElementById('jf-out');
-                        o.value = JSON.stringify(JSON.parse(document.getElementById('jf-in').value), null, min ? 0 : 4);
+                        parseValue(); skipWs();
+                        return i < input.length ? i : null;
+                    } catch (pos) {
+                        return typeof pos === 'number' ? Math.min(pos, input.length) : null;
+                    }
+                };
+                const locateError = (input, e) => {
+                    const msg = e && e.message ? e.message : '';
+                    let pos = null, line = null, column = null;
+                    const posMatch = /position (\d+)/i.exec(msg);
+                    if (posMatch) pos = Math.min(parseInt(posMatch[1], 10), input.length);
+                    const lcMatch = /line (\d+) column (\d+)/i.exec(msg);
+                    if (lcMatch) { line = parseInt(lcMatch[1], 10); column = parseInt(lcMatch[2], 10); }
+                    if (line === null && pos === null) pos = findJsonError(input);
+                    if (line === null && pos !== null) {
+                        const before = input.slice(0, pos);
+                        line = before.split('\n').length;
+                        column = pos - before.lastIndexOf('\n');
+                    }
+                    if (pos === null && line !== null) {
+                        const lines = input.split('\n');
+                        pos = lines.slice(0, line - 1).reduce((sum, l) => sum + l.length + 1, 0) + column - 1;
+                        pos = Math.min(pos, input.length);
+                    }
+                    return line === null ? null : { pos, line, column };
+                };
+                const run = (min) => {
+                    const input = document.getElementById('jf-in');
+                    const o = document.getElementById('jf-out');
+                    const status = document.getElementById('jf-status');
+                    try {
+                        o.value = JSON.stringify(JSON.parse(input.value), null, min ? 0 : 4);
                         o.style.borderColor = 'var(--color-zinc-700)'; o.style.color = 'var(--color-text)';
+                        status.textContent = 'Valid JSON';
+                        status.style.color = '#22c55e';
                     } catch(e) {
-                        const o = document.getElementById('jf-out');
-                        o.value = `ERR_PARSE: ${e.message}`; o.style.borderColor = '#ef4444'; o.style.color = '#ef4444';
+                        o.style.borderColor = '#ef4444'; o.style.color = '#ef4444';
+                        status.style.color = '#ef4444';
+                        if (!input.value.trim()) {
+                            o.value = 'ERR_PARSE: input is empty';
+                            status.textContent = 'Invalid JSON — Line 1, Column 1 (input is empty)';
+                            return;
+                        }
+                        const at = locateError(input.value, e);
+                        if (!at) {
+                            o.value = `ERR_PARSE: ${e.message}`;
+                            status.textContent = 'Invalid JSON';
+                            return;
+                        }
+                        const context = (input.value.split('\n')[at.line - 1] || '').replace(/\t/g, ' ');
+                        o.value = `ERR_PARSE: ${e.message}\n\nLine ${at.line}, Column ${at.column}\n${context}\n${' '.repeat(Math.max(at.column - 1, 0))}^`;
+                        status.textContent = `Invalid JSON — Line ${at.line}, Column ${at.column}`;
+                        input.focus();
+                        input.setSelectionRange(at.pos, Math.min(at.pos + 1, input.value.length));
                     }
                 };
                 document.getElementById('jf-fmt').onclick = () => run(false);
