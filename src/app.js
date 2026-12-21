@@ -1173,10 +1173,42 @@
                     <div class="flex gap-4 mt-6 justify-center">
                         <button id="b6-e" class="btn-primary w-40"><i class="fas fa-lock mr-2"></i> Encode</button>
                         <button id="b6-d" class="btn-secondary w-40"><i class="fas fa-unlock mr-2"></i> Decode</button>
+                        <button id="b6-copy" class="btn-secondary w-40"><i class="fas fa-copy mr-2"></i> Copy Result</button>
+                    </div>
+                    <div class="mt-8 p-6 bg-black border border-zinc-900 rounded-xl">
+                        <label class="block text-[10px] font-mono text-zinc-600 mb-3 uppercase tracking-widest" for="b6-file">Encode a file to Base64</label>
+                        <input type="file" id="b6-file" class="premium-input font-mono text-xs py-3">
+                        <div id="b6-file-status" class="text-[11px] font-mono text-zinc-500 mt-3">Choose any file (max 10 MB) and its Base64 will appear in the result box.</div>
                     </div>
                 `;
                 document.getElementById('b6-e').onclick = () => { try { document.getElementById('b6-out').value = btoa(document.getElementById('b6-in').value); } catch(e) { document.getElementById('b6-out').value = "ERR_ENCODE"; } };
                 document.getElementById('b6-d').onclick = () => { try { document.getElementById('b6-out').value = atob(document.getElementById('b6-in').value); } catch(e) { document.getElementById('b6-out').value = "ERR_DECODE"; } };
+                document.getElementById('b6-copy').onclick = () => { const v = document.getElementById('b6-out').value; if (!v) { UI.showToast("Nothing to copy"); return; } navigator.clipboard.writeText(v); UI.showToast("Buffer Copied"); };
+                document.getElementById('b6-file').onchange = (ev) => {
+                    const file = ev.target.files && ev.target.files[0];
+                    const status = document.getElementById('b6-file-status');
+                    if (!file) return;
+                    if (file.size > 10 * 1024 * 1024) {
+                        document.getElementById('b6-out').value = "ERR_FILE_TOO_LARGE";
+                        status.textContent = `${file.name} is ${(file.size / 1024 / 1024).toFixed(2)} MB — the limit is 10 MB.`;
+                        UI.showToast("File too large (max 10 MB)");
+                        return;
+                    }
+                    status.textContent = `Encoding ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const dataUrl = String(reader.result || '');
+                        const base64 = dataUrl.includes(',') ? dataUrl.slice(dataUrl.indexOf(',') + 1) : dataUrl;
+                        document.getElementById('b6-out').value = base64;
+                        status.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB → ${base64.length.toLocaleString()} Base64 characters. Use Copy Result to grab it.`;
+                        UI.showToast("File encoded to Base64");
+                    };
+                    reader.onerror = () => {
+                        document.getElementById('b6-out').value = "ERR_FILE_READ";
+                        status.textContent = `Could not read ${file.name}. Please try again.`;
+                    };
+                    reader.readAsDataURL(file);
+                };
             },
 
             // 11. URL Encode / Decode
