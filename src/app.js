@@ -1222,9 +1222,40 @@
                         <button id="ur-e" class="btn-primary w-40">URI Encode</button>
                         <button id="ur-d" class="btn-secondary w-40">URI Decode</button>
                     </div>
+                    <div class="mt-8 p-6 bg-black border border-zinc-900 rounded-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <label class="block text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Query Parameters</label>
+                            <span id="ur-param-count" class="text-[10px] font-mono text-zinc-600"></span>
+                        </div>
+                        <div id="ur-params" class="overflow-x-auto"></div>
+                    </div>
                 `;
-                document.getElementById('ur-e').onclick = () => document.getElementById('ur-out').value = encodeURIComponent(document.getElementById('ur-in').value);
-                document.getElementById('ur-d').onclick = () => { try { document.getElementById('ur-out').value = decodeURIComponent(document.getElementById('ur-in').value); } catch(e) { document.getElementById('ur-out').value = "ERR_DECODE"; } };
+                const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+                const renderParams = () => {
+                    const raw = document.getElementById('ur-in').value.trim();
+                    const box = document.getElementById('ur-params');
+                    const count = document.getElementById('ur-param-count');
+                    let query = '';
+                    if (raw.includes('?')) query = raw.slice(raw.indexOf('?') + 1).split('#')[0];
+                    else if (raw.includes('=')) query = raw.replace(/^\?/, '').split('#')[0];
+                    const rows = query ? [...new URLSearchParams(query).entries()] : [];
+                    count.textContent = rows.length ? `${rows.length} parameter${rows.length === 1 ? '' : 's'}` : '';
+                    if (!rows.length) {
+                        box.innerHTML = '<div class="text-[11px] font-mono text-zinc-500">Paste a full URL or a query string (e.g. ?name=Ishraq&amp;city=Dhaka) and its decoded parameters will appear here.</div>';
+                        return;
+                    }
+                    box.innerHTML = `
+                        <table class="w-full text-left font-mono text-xs">
+                            <thead><tr class="border-b border-zinc-900 text-zinc-600 uppercase tracking-widest text-[10px]">
+                                <th class="py-2 pr-4 font-normal">Parameter</th><th class="py-2 font-normal">Value</th>
+                            </tr></thead>
+                            <tbody>${rows.map(([k, v]) => `<tr class="border-b border-zinc-900/60 align-top"><td class="py-2 pr-4 text-white break-all">${esc(k)}</td><td class="py-2 text-zinc-400 break-all">${v === '' ? '<span class="text-zinc-600">(empty)</span>' : esc(v)}</td></tr>`).join('')}</tbody>
+                        </table>`;
+                };
+                document.getElementById('ur-in').oninput = renderParams;
+                document.getElementById('ur-e').onclick = () => { document.getElementById('ur-out').value = encodeURIComponent(document.getElementById('ur-in').value); renderParams(); };
+                document.getElementById('ur-d').onclick = () => { try { document.getElementById('ur-out').value = decodeURIComponent(document.getElementById('ur-in').value); } catch(e) { document.getElementById('ur-out').value = "ERR_DECODE"; } renderParams(); };
+                renderParams();
             },
 
             // 12. Regex Tester
