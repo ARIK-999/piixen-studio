@@ -1262,6 +1262,14 @@
             'regex-tester': (c) => {
                 c.innerHTML = `
                     <div class="space-y-6">
+                        <div>
+                            <label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Pattern Presets</label>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="btn-secondary rg-preset" data-preset="email">Email</button>
+                                <button class="btn-secondary rg-preset" data-preset="bd-phone">Bangladeshi Phone</button>
+                                <button class="btn-secondary rg-preset" data-preset="url">URL</button>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-5 gap-4">
                             <div class="col-span-4"><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Expression</label><input type="text" id="rg-ex" class="premium-input font-mono text-sm py-4" value="[a-zA-Z]+"></div>
                             <div class="col-span-1"><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Flags</label><input type="text" id="rg-fl" class="premium-input font-mono text-sm py-4 text-center" value="g"></div>
@@ -1275,6 +1283,19 @@
                     if (!ex || !st) { out.innerHTML = ''; return; }
                     try { out.innerHTML = st.replace(new RegExp(ex, fl), m => `<span class="bg-white text-black px-1.5 py-0.5 rounded-sm font-bold shadow-sm">${m}</span>`); } catch(e) { out.innerHTML = `<span class="text-red-500">${e.message}</span>`; }
                 };
+                const presets = {
+                    'email': { ex: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', sample: 'Contact hello@piixen.com or support@example.org for details.' },
+                    'bd-phone': { ex: '(?:\\+?880|0)1[3-9]\\d{8}', sample: 'Call 01712345678 or +8801812345678 today.' },
+                    'url': { ex: 'https?:\\/\\/[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(?:\\/[^\\s]*)?', sample: 'Visit https://piixen.com/pricing/ or http://example.com today.' }
+                };
+                document.querySelectorAll('.rg-preset').forEach(btn => btn.onclick = () => {
+                    const preset = presets[btn.dataset.preset];
+                    if (!preset) return;
+                    document.getElementById('rg-ex').value = preset.ex;
+                    document.getElementById('rg-fl').value = 'g';
+                    if (!document.getElementById('rg-st').value) document.getElementById('rg-st').value = preset.sample;
+                    run();
+                });
                 document.getElementById('rg-ex').oninput = run; document.getElementById('rg-fl').oninput = run; document.getElementById('rg-st').oninput = run;
             },
 
