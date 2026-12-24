@@ -1302,17 +1302,32 @@
             // 13. UUID Generator
             'uuid-gen': (c) => {
                 c.innerHTML = `
-                    <div class="max-w-md mx-auto text-center space-y-8 py-10">
-                        <textarea id="uu-out" class="w-full bg-black border border-zinc-800 text-zinc-300 text-center text-sm font-mono py-8 rounded-xl outline-none resize-none h-48 leading-loose tracking-widest" readonly></textarea>
+                    <div class="max-w-md mx-auto text-center space-y-6 py-10">
+                        <div class="flex justify-center gap-2" role="group" aria-label="Bulk UUID count">
+                            ${[10, 50, 100].map(n => `<button class="uu-count btn-secondary py-2 px-5" data-count="${n}" aria-pressed="${n === 10}">${n}</button>`).join('')}
+                        </div>
+                        <textarea id="uu-out" class="w-full bg-black border border-zinc-800 text-zinc-300 text-center text-sm font-mono py-8 rounded-xl outline-none resize-none h-48 leading-loose tracking-widest" readonly aria-label="Generated UUIDs"></textarea>
+                        <div id="uu-status" class="text-xs font-mono text-zinc-500" aria-live="polite"></div>
                         <div class="flex justify-center gap-4">
                             <button id="uu-g" class="btn-primary py-3 px-8 shadow-xl">Synthesize V4</button>
-                            <button id="uu-c" class="btn-secondary py-3 px-6" aria-label="Copy UUID"><i class="fas fa-copy"></i></button>
+                            <button id="uu-c" class="btn-secondary py-3 px-6"><i class="fas fa-copy"></i> Copy All</button>
                         </div>
                     </div>
                 `;
-                const gen = () => document.getElementById('uu-out').value = Array.from({length: 4}).map(() => crypto.randomUUID()).join('\n');
+                let count = 10;
+                const gen = () => {
+                    const ids = new Set();
+                    while (ids.size < count) ids.add(crypto.randomUUID());
+                    document.getElementById('uu-out').value = [...ids].join('\n');
+                    document.getElementById('uu-status').textContent = count + ' unique UUIDs generated';
+                };
+                c.querySelectorAll('.uu-count').forEach(btn => btn.onclick = () => {
+                    count = Number(btn.dataset.count);
+                    c.querySelectorAll('.uu-count').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                    gen();
+                });
                 document.getElementById('uu-g').onclick = gen;
-                document.getElementById('uu-c').onclick = () => { navigator.clipboard.writeText(document.getElementById('uu-out').value); UI.showToast("Block Copied"); };
+                document.getElementById('uu-c').onclick = () => { navigator.clipboard.writeText(document.getElementById('uu-out').value); UI.showToast(count + " UUIDs Copied"); };
                 gen();
             },
 
