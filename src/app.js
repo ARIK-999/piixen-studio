@@ -1335,11 +1335,18 @@
             'password-gen': (c) => {
                 c.innerHTML = `
                     <div class="max-w-xl mx-auto space-y-8">
+                        <div class="flex justify-center gap-2" role="group" aria-label="Key generation mode">
+                            <button class="pw-mode btn-secondary py-2 px-5" data-mode="key" aria-pressed="true">Random Key</button>
+                            <button class="pw-mode btn-secondary py-2 px-5" data-mode="phrase" aria-pressed="false">Passphrase</button>
+                        </div>
                         <div class="relative">
-                            <input type="text" id="pw-o" class="w-full bg-black border border-zinc-800 text-white text-center text-3xl font-mono py-8 rounded-xl tracking-widest outline-none shadow-2xl" readonly>
+                            <input type="text" id="pw-o" class="w-full bg-black border border-zinc-800 text-white text-center text-3xl font-mono py-8 rounded-xl tracking-widest outline-none shadow-2xl" readonly aria-label="Generated key">
                             <button id="pw-c" class="absolute right-6 top-9 text-zinc-600 hover:text-white transition-colors" aria-label="Copy generated key"><i class="fas fa-copy text-xl"></i></button>
                         </div>
-                        <div class="space-y-6 bg-black p-8 rounded-xl border border-zinc-900">
+                        <div id="pw-phrase-info" class="hidden bg-black p-8 rounded-xl border border-zinc-900 text-sm text-zinc-400 font-mono leading-relaxed">
+                            4 random words joined with hyphens, picked with a secure random source from a 731-word list (about <span id="pw-phrase-bits" class="text-white"></span> bits of entropy). Easier to remember and type than a random key; for high-value accounts, prefer Random Key mode at a longer length.
+                        </div>
+                        <div id="pw-opts" class="space-y-6 bg-black p-8 rounded-xl border border-zinc-900">
                             <div>
                                 <div class="flex justify-between mb-4 text-[10px] font-mono tracking-widest text-zinc-500 uppercase"><span>Entropy Depth</span><span id="pw-lv" class="text-white">16</span></div>
                                 <input type="range" id="pw-l" min="8" max="128" value="16" class="w-full accent-white h-1 bg-zinc-800 appearance-none rounded">
@@ -1354,19 +1361,47 @@
                         <button id="pw-g" class="btn-primary w-full py-4 text-base tracking-wide">Generate Key</button>
                     </div>
                 `;
+                // Passphrase word list (common, easy-to-type words).
+                const PW_WORDS = 'acorn almond amber ant apple apricot arrow ash aspen atlas autumn axe badge balloon bamboo banana barley basil basket bay beach beacon bean bear bee bell belt bench berry birch bird bison blanket blossom book boot bottle boulder bowl box breeze bridge brook broom brush bucket buffalo butterfly button cabin cable cactus cage camel candle canvas canyon cap carpet castle cat cedar chain chair chalk chart cheetah cherry chest chestnut chicken chimney cinnamon circle cliff clock cloth clover coach coast cobra coconut comet compass copper coral cord corner cotton crab crane creek crow crown crystal cup curtain cushion dagger daisy dart dawn deer delta desert desk dew dice dolphin dome donkey door dragon drum duck dune dusk eagle earth elephant elk ember falcon feather fence fern ferret ferry fiddle fig fjord flag flame flask flint flower flute foam fog forest fork fountain fox frame frog frost furnace garden garlic gate gem ginger giraffe glacier glen glove glue goat goblet gold gondola gorilla grape grass gravel grove hammer hammock handle harbor hare harp harvest hat hawk hazel heath hedgehog helmet herb heron hill hinge holly honey hook horizon horn horse hose hotel ink iron island ivory jacket jaguar jasmine jewel juniper kangaroo kelp kettle key kite koala ladder lagoon lake lamp lantern latch laurel lava leaf leather lemon lens leopard lever lighthouse lilac lily lime linen lion lizard llama lobster lock loom lotus lynx magnet mail mansion map maple marble mask mast meadow medal melon mint mirror mist mitten mole monkey moon moose moss motor mountain mouse nectar needle nest net notebook nut oak oasis ocean octopus olive onyx opal orchard orchid otter oven owl paddle page paint palace palm pan panda panther paper parcel park path peach peak pearl pebble pencil penguin pepper piano picnic picture pig pigeon pillow pilot pine pipe pizza planet plate plaza plum pocket poem poet pond pony pool poplar porch portal poster pouch powder prairie prism pulley pumpkin puppet purse puzzle pyramid quarry quartz quilt quiver rabbit raccoon radio raft rail rain rainbow rake ramp ranch raven reed reef rhino ribbon rice riddle ridge ring river road robe rock rocket roof room rope rose rosemary round ruby saddle sage sail salad salmon salon salt sample sand sandal sapphire sash satellite sauce scale scarf school scissors scoop screen screw scroll sculpture sea seal seat seed segment sequoia shadow shark shawl sheep shelf shell shield ship shirt shoe shop shore shovel shower shrine shuttle signal silk silver singer sink siren sister skate sketch ski skill skin skirt skunk sky sled sleep sleeve slice slope slot smoke snack snail snake snow soap soccer sock sofa solar soldier song soup south space spade spark speaker spear spice spider spin spirit spoon sport spot spring spruce square squash squid squirrel stable stadium staff stage stair stamp stand star station statue steam steel stem step stew stick still sting stock stone stool store storm story stove strap straw stream street string stripe studio study stump style subject sugar suit summer summit sun sunflower sunset surf surgeon survey swamp swan sweater sweep sweet swim swing sword symbol syrup table tackle tail talent talk tank tape target task taste tattoo taxi tea team temple tent term terrace test text theater theme theory therapy thing thistle thorn thread throat throne throw thumb thunder ticket tide tiger tile timber time tin tissue title toad toast toe toilet token tomato tomb tone tongue tool tooth top topaz topic torch tornado tortoise toss tour tower town toy trace track trade trail train trap travel tray treasure tree trek trend trial tribe trick trigger trim trip troop trophy trout truck trumpet trunk trust truth tub tube tulip tuna tunnel turkey turtle tutor twin twirl twist type umbrella uncle union unit universe unlock update upper urban utensil utility vacuum valley valve van vanilla vapor variety vase vault vector velvet vendor venture venue verse vessel vest veteran vial vibrate victory video view village vine vintage violet violin viper virus visa vision visit voice volcano volume vote voyage vulture wagon waist walk wall walnut walrus wasp watch water waterfall wave wax wealth weapon weave web wedding wedge weed week weight west whale wheat wheel whip whisper whistle white willow wind window wine wing winter wire wisdom witness wolf woman wombat wood wool word work world worm wreck wrestle wrist yak yard yarn year yellow yield yoga yogurt zebra zenith zephyr zone zoo'.split(' ');
+                document.getElementById('pw-phrase-bits').textContent = Math.round(4 * Math.log2(PW_WORDS.length));
+                let mode = 'key';
+                // Uniform secure random integer in [0, max) via rejection sampling.
+                const randInt = (max) => {
+                    const limit = Math.floor(4294967296 / max) * max;
+                    const buf = new Uint32Array(1);
+                    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+                    return buf[0] % max;
+                };
                 const gen = () => {
+                    const out = document.getElementById('pw-o');
+                    if (mode === 'phrase') {
+                        const picked = new Set();
+                        while (picked.size < 4) picked.add(PW_WORDS[randInt(PW_WORDS.length)]);
+                        out.style.fontSize = '1.25rem'; out.style.letterSpacing = 'normal';
+                        out.value = [...picked].join('-');
+                        return;
+                    }
+                    out.style.fontSize = ''; out.style.letterSpacing = '';
                     const l=document.getElementById('pw-l').value; document.getElementById('pw-lv').innerText = l;
                     let ch = '';
                     if(document.getElementById('pw-u').checked) ch += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
                     if(document.getElementById('pw-lw').checked) ch += 'abcdefghijklmnopqrstuvwxyz';
                     if(document.getElementById('pw-n').checked) ch += '0123456789';
                     if(document.getElementById('pw-s').checked) ch += '!@#$%^&*()_+~|{}[];:?><,./';
-                    if(!ch) { document.getElementById('pw-o').value = 'ERR_NO_SET'; return; }
-                    let p = ''; for(let i=0; i<l; i++) p += ch[Math.floor(Math.random() * ch.length)];
-                    document.getElementById('pw-o').value = p;
+                    if(!ch) { out.value = 'ERR_NO_SET'; return; }
+                    let p = ''; for(let i=0; i<l; i++) p += ch[randInt(ch.length)];
+                    out.value = p;
                 };
+                c.querySelectorAll('.pw-mode').forEach(btn => btn.onclick = () => {
+                    mode = btn.dataset.mode;
+                    c.querySelectorAll('.pw-mode').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                    document.getElementById('pw-opts').classList.toggle('hidden', mode === 'phrase');
+                    document.getElementById('pw-phrase-info').classList.toggle('hidden', mode !== 'phrase');
+                    document.getElementById('pw-g').textContent = mode === 'phrase' ? 'Generate Passphrase' : 'Generate Key';
+                    gen();
+                });
                 document.getElementById('pw-g').onclick = gen; document.getElementById('pw-l').oninput = gen;
-                document.getElementById('pw-c').onclick = () => { navigator.clipboard.writeText(document.getElementById('pw-o').value); UI.showToast("Key Copied"); };
+                document.getElementById('pw-c').onclick = () => { navigator.clipboard.writeText(document.getElementById('pw-o').value); UI.showToast(mode === 'phrase' ? "Passphrase Copied" : "Key Copied"); };
                 gen();
             },
 
