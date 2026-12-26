@@ -1459,6 +1459,17 @@
             // 16. Timestamp Converter
             'timestamp-conv': (c) => {
                 c.innerHTML = `
+                    <div class="p-8 bg-black border border-zinc-900 rounded-2xl space-y-4 mb-8 text-center">
+                        <label class="block text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Current Epoch Time</label>
+                        <div id="tc-now" class="text-4xl font-mono text-white tracking-wider" aria-live="off">—</div>
+                        <div id="tc-now-ms" class="text-xs font-mono text-zinc-500 tracking-wider"></div>
+                        <div id="tc-now-local" class="text-sm font-mono text-zinc-400 tracking-wider"></div>
+                        <div id="tc-now-utc" class="text-xs font-mono text-zinc-600 tracking-wider"></div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button id="tc-use-now" class="btn-secondary px-5 py-2">Use Current Epoch</button>
+                            <button id="tc-copy-now" class="btn-secondary px-5 py-2">Copy Epoch</button>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div class="p-8 bg-black border border-zinc-900 rounded-2xl space-y-6">
                             <label class="block text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Epoch Payload</label>
@@ -1474,6 +1485,25 @@
                         </div>
                     </div>
                 `;
+                // Live current-time clock; stops itself once the tool view is replaced.
+                const nowEl = document.getElementById('tc-now');
+                const tickNow = () => {
+                    const now = new Date();
+                    nowEl.innerText = Math.floor(now.getTime() / 1000);
+                    document.getElementById('tc-now-ms').innerText = now.getTime() + ' ms';
+                    document.getElementById('tc-now-local').innerText = now.toLocaleString();
+                    document.getElementById('tc-now-utc').innerText = now.toISOString() + ' (UTC)';
+                };
+                tickNow();
+                const nowTimer = setInterval(() => {
+                    if (!nowEl.isConnected) { clearInterval(nowTimer); return; }
+                    tickNow();
+                }, 250);
+                document.getElementById('tc-use-now').onclick = () => {
+                    document.getElementById('tc-e').value = Math.floor(Date.now() / 1000);
+                    document.getElementById('tc-to-d').click();
+                };
+                document.getElementById('tc-copy-now').onclick = () => { navigator.clipboard.writeText(String(Math.floor(Date.now() / 1000))); UI.showToast("Epoch Copied"); };
                 document.getElementById('tc-to-d').onclick = () => document.getElementById('tc-rd').innerText = new Date(parseInt(document.getElementById('tc-e').value)*1000).toISOString();
                 document.getElementById('tc-to-e').onclick = () => { const p = Date.parse(document.getElementById('tc-d').value); document.getElementById('tc-re').innerText = isNaN(p) ? 'ERR_INVALID_DATE' : Math.floor(p/1000); };
             },
