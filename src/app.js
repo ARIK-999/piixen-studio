@@ -1518,23 +1518,25 @@
                                 <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Foreground</label><input type="color" id="q-f" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#000000"></div>
                                 <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Background</label><input type="color" id="q-b" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#ffffff"></div>
                             </div>
+                            <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest" for="q-size">PNG Size</label><select id="q-size" class="premium-input w-full p-3 text-sm"><option value="256">256 × 256 px</option><option value="512">512 × 512 px</option><option value="1024" selected>1024 × 1024 px</option><option value="2048">2048 × 2048 px</option></select></div>
                             <button id="q-g" class="btn-primary w-full py-3 shadow-lg">Compile HD Matrix</button>
                         </div>
                         <div class="flex flex-col items-center">
                             <div class="bg-white p-6 rounded-2xl shadow-2xl flex items-center justify-center border border-zinc-200 overflow-hidden" id="q-out" style="width: 240px; height: 240px;"></div>
-                            <button id="q-png" class="mt-8 text-xs font-mono tracking-widest uppercase text-zinc-400 hover:text-white transition-colors border-b border-zinc-800 pb-1 hover:border-white"><i class="fas fa-download mr-2"></i> Download HD Image</button>
+                            <button id="q-png" class="mt-8 text-xs font-mono tracking-widest uppercase text-zinc-400 hover:text-white transition-colors border-b border-zinc-800 pb-1 hover:border-white"><i class="fas fa-download mr-2"></i> Download PNG</button>
                         </div>
                     </div>
                 `;
                 const run = () => {
                     const txt = document.getElementById('q-in').value || 'https://www.piixen.com';
+                    const size = parseInt(document.getElementById('q-size').value, 10) || 1024;
                     document.getElementById('q-out').innerHTML = '';
-                    
-                    // Generate at a massive 1024x1024 resolution for high-quality downloads
-                    new QRCode(document.getElementById('q-out'), { 
-                        text: txt, 
-                        width: 1024, 
-                        height: 1024, 
+
+                    // Generate at the selected resolution so the PNG download is true to size
+                    new QRCode(document.getElementById('q-out'), {
+                        text: txt,
+                        width: size,
+                        height: size,
                         colorDark: document.getElementById('q-f').value, 
                         colorLight: document.getElementById('q-b').value, 
                         correctLevel: QRCode.CorrectLevel.H 
@@ -1549,17 +1551,18 @@
                     }, 50);
                 };
                 
-                document.getElementById('q-g').onclick = run; 
+                document.getElementById('q-g').onclick = run;
+                document.getElementById('q-size').onchange = run;
                 run();
                 
-                // HD Download Logic
-                document.getElementById('q-png').onclick = () => { 
+                // PNG download at the selected size, with a quiet-zone border
+                document.getElementById('q-png').onclick = () => {
                     const qrCanvas = document.querySelector('#q-out canvas');
-                    if(qrCanvas) { 
-                        // Scale padding relative to the 1024px size (approx 10%)
-                        const padding = 100;
-                        const size = qrCanvas.width; // Should be 1024
-                        const newSize = size + (padding * 2); // 1224 total resolution
+                    if(!qrCanvas) return UI.showToast("Generate a QR code first.");
+                    {
+                        const size = qrCanvas.width;
+                        const padding = Math.round(size * 0.1);
+                        const newSize = size + (padding * 2);
                         
                         const tCanvas = document.createElement('canvas');
                         tCanvas.width = newSize;
@@ -1576,11 +1579,11 @@
                         const a = document.createElement('a'); 
                         // Force max quality PNG buffer
                         a.href = tCanvas.toDataURL('image/png', 1.0); 
-                        a.download = `PX_QR_HD_${Date.now()}.png`; 
+                        a.download = `PX_QR_${size}px_${Date.now()}.png`; 
                         document.body.appendChild(a);
                         a.click();
                         document.body.removeChild(a);
-                        UI.showToast("HD Image Asset Downloaded");
+                        UI.showToast(`PNG Downloaded (${newSize} × ${newSize})`);
                     } 
                 };
 
@@ -1589,8 +1592,8 @@
                     const qrCanvas = document.querySelector('#q-out canvas');
                     if(!qrCanvas) return UI.showToast("Generate a QR code first.");
                     
-                    const padding = 100;
                     const size = qrCanvas.width;
+                    const padding = Math.round(size * 0.1);
                     const newSize = size + (padding * 2);
                     
                     const tCanvas = document.createElement('canvas');
