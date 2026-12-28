@@ -1622,16 +1622,26 @@
             // 18. Color Palette
             'color-palette': (c) => {
                 c.innerHTML = `
-                    <div id="p-blocks" class="flex h-56 rounded-2xl border border-zinc-800 overflow-hidden cursor-pointer mb-8 shadow-2xl"></div>
-                    <div class="text-center"><button id="p-g" class="btn-primary py-3 px-8 shadow-lg">Generate Harmony</button></div>
+                    <div id="p-blocks" class="flex h-56 rounded-2xl border border-zinc-800 overflow-hidden mb-4 shadow-2xl"></div>
+                    <p class="text-center text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-8">Click a swatch to copy its hex code</p>
+                    <div class="text-center flex flex-wrap justify-center gap-3"><button id="p-g" class="btn-primary py-3 px-8 shadow-lg">Generate Harmony</button><button id="p-copy-all" class="btn-secondary py-3 px-8">Copy All</button></div>
                 `;
                 let cols = [];
+                const copyHex = (hex) => {
+                    navigator.clipboard.writeText(hex.toUpperCase())
+                        .then(() => UI.showToast(`Copied: ${hex.toUpperCase()}`))
+                        .catch(() => UI.showToast("Copy failed"));
+                };
                 const gen = () => {
                     cols = Array.from({length: 5}).map(() => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'));
-                    document.getElementById('p-blocks').innerHTML = cols.map(c => `<div class="flex-1 h-full flex items-end justify-center pb-6 transition-all hover:flex-[1.5]" style="background:${c}"><span class="bg-black text-white px-3 py-1.5 rounded-md font-mono text-xs tracking-widest shadow-xl">${c.toUpperCase()}</span></div>`).join('');
+                    document.getElementById('p-blocks').innerHTML = cols.map(c => `<div class="flex-1 h-full flex items-end justify-center pb-6 transition-all hover:flex-[1.5] cursor-pointer" style="background:${c}" role="button" tabindex="0" data-hex="${c}" aria-label="Copy hex code ${c.toUpperCase()}" title="Copy ${c.toUpperCase()}"><span class="bg-black text-white px-3 py-1.5 rounded-md font-mono text-xs tracking-widest shadow-xl">${c.toUpperCase()}</span></div>`).join('');
+                    document.querySelectorAll('#p-blocks [data-hex]').forEach(el => {
+                        el.onclick = () => copyHex(el.dataset.hex);
+                        el.onkeydown = (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyHex(el.dataset.hex); } };
+                    });
                 };
                 document.getElementById('p-g').onclick = gen;
-                document.getElementById('p-blocks').onclick = () => { navigator.clipboard.writeText(cols.join(', ')); UI.showToast("Signatures Copied"); };
+                document.getElementById('p-copy-all').onclick = () => { navigator.clipboard.writeText(cols.map(x => x.toUpperCase()).join(', ')).then(() => UI.showToast("Signatures Copied")).catch(() => UI.showToast("Copy failed")); };
                 gen();
 
                 const pdfBtn = document.getElementById('global-action-pdf');
