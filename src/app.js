@@ -1672,7 +1672,18 @@
 
             // 19. Gradient Generator
             'gradient-gen': (c) => {
+                const presets = [
+                    { name: 'Piixen Violet', a: '#5a1fd6', b: '#0e0e0e', d: 135 },
+                    { name: 'Sunset', a: '#ff7e5f', b: '#feb47b', d: 90 },
+                    { name: 'Ocean', a: '#1e3c72', b: '#2a5298', d: 45 }
+                ];
                 c.innerHTML = `
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Gradient Presets</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            ${presets.map((p, i) => `<button type="button" class="g-preset h-12 rounded-lg border border-zinc-800 text-[10px] font-mono uppercase tracking-widest text-white shadow-lg hover:border-zinc-500 transition-colors" data-preset="${i}" aria-label="Apply ${p.name} gradient preset" style="background: linear-gradient(${p.d}deg, ${p.a} 0%, ${p.b} 100%); text-shadow: 0 1px 3px rgba(0,0,0,0.8);">${p.name}</button>`).join('')}
+                        </div>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
                         <div class="space-y-6">
                             <div><label class="block text-[10px] font-mono text-zinc-600 mb-2 uppercase tracking-widest">Color Origin</label><input type="color" id="g-a" class="w-full h-12 bg-black border border-zinc-800 rounded cursor-pointer" value="#111111"></div>
@@ -1692,6 +1703,17 @@
                     document.getElementById('g-out').style.background = css; document.getElementById('g-css').value = `background: ${css};`;
                 };
                 document.getElementById('g-a').oninput = run; document.getElementById('g-b').oninput = run; document.getElementById('g-d').oninput = run; run();
+                c.querySelectorAll('.g-preset').forEach(btn => {
+                    btn.onclick = () => {
+                        const p = presets[Number(btn.dataset.preset)];
+                        if (!p) return;
+                        document.getElementById('g-a').value = p.a;
+                        document.getElementById('g-b').value = p.b;
+                        document.getElementById('g-d').value = p.d;
+                        run();
+                        UI.showToast(`${p.name} preset applied`);
+                    };
+                });
 
                 const pdfBtn = document.getElementById('global-action-pdf');
                 if(pdfBtn) pdfBtn.onclick = () => {
