@@ -1764,6 +1764,9 @@
                             <div class="bg-black border border-zinc-800 rounded-xl p-4 flex justify-center min-h-[200px]"><canvas id="ic-c" class="max-w-full max-h-[250px] hidden rounded"></canvas></div>
                             <div id="ic-list" class="space-y-3 font-mono text-sm tracking-widest text-zinc-500 max-h-[250px] overflow-y-auto pr-2">Awaiting asset analysis...</div>
                         </div>
+                        <div class="flex justify-end">
+                            <button id="ic-export-json" class="btn-secondary"><i class="fas fa-file-export mr-2"></i> Export Palette JSON</button>
+                        </div>
                     </div>
                 `;
                 let cols = [];
@@ -1842,6 +1845,28 @@
                         img.src = ev.target.result;
                     };
                     if(e.target.files[0]) r.readAsDataURL(e.target.files[0]);
+                };
+
+                // Export the extracted palette as JSON (hex + RGB per color).
+                document.getElementById('ic-export-json').onclick = () => {
+                    if(!cols.length) return UI.showToast("Upload an image first.");
+                    const payload = {
+                        tool: 'raster-extraction',
+                        version: 1,
+                        exportedAt: new Date().toISOString(),
+                        count: cols.length,
+                        colors: cols.map(hex => {
+                            const [r, g, b] = EnterprisePDF.hexToRgb(hex);
+                            return { hex: hex.toUpperCase(), rgb: { r, g, b } };
+                        })
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `piixen-raster-palette-${new Date().toISOString().slice(0, 10)}.json`;
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    UI.showToast("Palette Exported as JSON");
                 };
 
                 const pdfBtn = document.getElementById('global-action-pdf');
