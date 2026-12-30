@@ -1,4 +1,4 @@
-﻿const categories = {
+const categories = {
             student: { id: 'student', title: 'Education Algorithms', icon: 'fa-book-open' },
             developer: { id: 'developer', title: 'Developer Compute', icon: 'fa-terminal' },
             designer: { id: 'designer', title: 'Design & Aesthetics', icon: 'fa-bezier-curve' },
@@ -218,9 +218,9 @@
                 setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
             },
             toggleTheme: () => {
-                const isLight = document.body.getAttribute('data-theme') === 'light';
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
                 const nextTheme = isLight ? 'dark' : 'light';
-                document.body.setAttribute('data-theme', nextTheme);
+                document.documentElement.setAttribute('data-theme', nextTheme);
                 localStorage.setItem('px_theme', nextTheme);
                 document.getElementById('theme-icon').className = nextTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
                 document.getElementById('theme-icon-mobile').className = nextTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
@@ -2430,7 +2430,7 @@
 
         window.onload = () => {
             if (localStorage.getItem('px_theme') === 'light') {
-                document.body.setAttribute('data-theme', 'light');
+                document.documentElement.setAttribute('data-theme', 'light');
                 document.getElementById('theme-icon').className = 'fas fa-moon';
                 document.getElementById('theme-icon-mobile').className = 'fas fa-moon';
             }
