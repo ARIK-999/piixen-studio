@@ -2435,7 +2435,7 @@ const categories = {
                 document.getElementById('theme-icon-mobile').className = 'fas fa-moon';
             }
             
-            const setupSearch = (inputId, resultsBoxId) => {
+            const setupSearch = (inputId, resultsBoxId, onSelect) => {
                 const searchInp = document.getElementById(inputId);
                 const resultsDiv = document.getElementById(resultsBoxId);
                 
@@ -2464,9 +2464,14 @@ const categories = {
                 document.addEventListener('click', (e) => {
                     if(!searchInp.contains(e.target) && !resultsDiv.contains(e.target)) resultsDiv.classList.add('hidden');
                 });
+
+                if (onSelect) resultsDiv.addEventListener('click', (e) => { if (e.target.closest('[onclick]')) onSelect(); });
             };
 
             setupSearch('tool-search', 'search-results-box');
+            setupSearch('tool-search-mobile', 'search-results-box-mobile', () => {
+                document.getElementById('mobile-nav-panel').classList.add('hidden');
+            });
             
             router.navigate('home');
         };
