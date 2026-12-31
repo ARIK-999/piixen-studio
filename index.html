@@ -129,6 +129,7 @@
         </div>
         <div id="mobile-nav-panel" class="hidden md:hidden border-t border-zinc-900 bg-zinc-950 p-6 flex flex-col gap-4 text-sm font-medium">
             <input type="text" id="tool-search-mobile" aria-label="Search tools" placeholder="Search..." class="bg-black border border-zinc-800 text-white text-xs rounded pl-3 pr-3 py-2 w-full">
+            <div id="search-results-box-mobile" class="hidden bg-zinc-950 border border-zinc-800 rounded-lg shadow-2xl overflow-hidden max-h-[300px] overflow-y-auto"></div>
             <a href="#" onclick="router.navigate('home'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Platform</a>
             <a href="#" onclick="router.navigate('tools'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Directory</a>
             <a href="#" onclick="router.navigate('about'); document.getElementById('mobile-nav-panel').classList.add('hidden')" class="text-zinc-400 hover:text-white">Enterprise</a>
