@@ -2442,14 +2442,14 @@ const categories = {
                 if(!searchInp || !resultsDiv) return;
 
                 searchInp.addEventListener('input', (e) => {
-                    const term = e.target.value.toLowerCase();
+                    const term = e.target.value.trim().toLowerCase();
                     if(term.length < 2) { resultsDiv.classList.add('hidden'); return; }
                     
                     const matches = tools.filter(t => t.title.toLowerCase().includes(term) || t.desc.toLowerCase().includes(term) || t.cat.includes(term));
                     
                     if(matches.length > 0) {
                         resultsDiv.innerHTML = matches.map(t => `
-                            <div class="p-4 hover:bg-zinc-900 cursor-pointer border-b border-zinc-900 flex items-center gap-4 transition-colors" onclick="document.getElementById('${resultsBoxId}').classList.add('hidden'); router.navigate('tool/${t.id}')">
+                            <div data-search-result="${t.id}" class="p-4 hover:bg-zinc-900 cursor-pointer border-b border-zinc-900 flex items-center gap-4 transition-colors" onclick="document.getElementById('${resultsBoxId}').classList.add('hidden'); router.navigate('tool/${t.id}')">
                                 <div class="w-8 h-8 rounded bg-black border border-zinc-800 flex items-center justify-center text-zinc-500"><i class="fas ${t.icon} text-xs"></i></div>
                                 <div><div class="font-medium text-white text-sm">${t.title}</div><div class="text-[9px] font-mono uppercase tracking-widest text-zinc-600">${categories[t.cat]?.title || 'Tool'}</div></div>
                             </div>
@@ -2465,10 +2465,36 @@ const categories = {
                     if(!searchInp.contains(e.target) && !resultsDiv.contains(e.target)) resultsDiv.classList.add('hidden');
                 });
 
+                // Keyboard navigation: Arrow keys move, Enter opens, Escape closes.
+                searchInp.addEventListener('keydown', (e) => {
+                    const items = [...resultsDiv.querySelectorAll('[data-search-result]')];
+                    if (e.key === 'Escape') { resultsDiv.classList.add('hidden'); searchInp.blur(); return; }
+                    if (!items.length || resultsDiv.classList.contains('hidden')) return;
+                    let idx = items.findIndex(el => el.dataset.active === 'true');
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        idx = e.key === 'ArrowDown' ? Math.min(idx + 1, items.length - 1) : Math.max(idx - 1, 0);
+                        items.forEach((el, i) => { el.dataset.active = i === idx ? 'true' : 'false'; el.classList.toggle('bg-zinc-900', i === idx); });
+                    } else if (e.key === 'Enter' && idx >= 0) {
+                        e.preventDefault();
+                        resultsDiv.classList.add('hidden');
+                        if (onSelect) onSelect();
+                        router.navigate('tool/' + items[idx].dataset.searchResult);
+                    }
+                });
+
                 if (onSelect) resultsDiv.addEventListener('click', (e) => { if (e.target.closest('[onclick]')) onSelect(); });
             };
 
             setupSearch('tool-search', 'search-results-box');
+            // Press / anywhere (outside a field) to jump to tool search.
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement?.tagName;
+                if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(tag) && !document.activeElement?.isContentEditable) {
+                    const inp = document.getElementById('tool-search');
+                    if (inp && inp.offsetParent !== null) { e.preventDefault(); inp.focus(); }
+                }
+            });
             setupSearch('tool-search-mobile', 'search-results-box-mobile', () => {
                 document.getElementById('mobile-nav-panel').classList.add('hidden');
             });
