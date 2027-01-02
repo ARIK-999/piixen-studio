@@ -868,7 +868,12 @@ const categories = {
                         </div>
                     </div>
                 `;
-                let tasks = JSON.parse(localStorage.getItem('px_study_v2') || '[]');
+                let tasks = [];
+                try {
+                    const savedTasks = JSON.parse(localStorage.getItem('px_study_v2') || '[]');
+                    if (Array.isArray(savedTasks)) tasks = savedTasks.filter(t => t && typeof t.title === 'string' && ['p', 'a', 'r'].includes(t.s));
+                } catch (e) { tasks = []; }
+                const escTask = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
                 const save = () => localStorage.setItem('px_study_v2', JSON.stringify(tasks));
                 // Status filter: 'all', or one column ('p' To do / 'a' Doing / 'r' Done).
                 let filter = localStorage.getItem('px_study_filter') || 'all';
@@ -900,7 +905,7 @@ const categories = {
                         const c = document.createElement('div');
                         c.className = 'p-4 bg-zinc-950 rounded-lg border border-zinc-800 text-sm flex justify-between items-start group shadow-md';
                         c.innerHTML = `
-                            <span class="text-white flex-1 pr-2 leading-snug">${t.title}</span>
+                            <span class="text-white flex-1 pr-2 leading-snug">${escTask(t.title)}</span>
                             <div class="flex gap-1 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                 <button onclick="Logic._spShift(${i}, -1)" class="text-zinc-600 hover:text-white" aria-label="Move task to previous column"><i class="fas fa-chevron-left text-[10px]"></i></button>
                                 <button onclick="Logic._spShift(${i}, 1)" class="text-zinc-600 hover:text-white" aria-label="Move task to next column"><i class="fas fa-chevron-right text-[10px]"></i></button>
@@ -960,13 +965,20 @@ const categories = {
                     </div>
                 `;
                 const slots = ["08:00 AM", "10:00 AM", "12:00 PM", "02:00 PM", "04:00 PM", "06:00 PM"];
-                const data = JSON.parse(localStorage.getItem('px_rout_v2') || '{}');
+                const data = {};
+                try {
+                    const savedRoutine = JSON.parse(localStorage.getItem('px_rout_v2') || '{}');
+                    if (savedRoutine && typeof savedRoutine === 'object' && !Array.isArray(savedRoutine)) {
+                        Object.keys(savedRoutine).forEach(k => { if (typeof savedRoutine[k] === 'string') data[k] = savedRoutine[k]; });
+                    }
+                } catch (e) { /* Corrupted storage: start with an empty routine instead of crashing the tool. */ }
+                const escCell = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
                 slots.forEach((s, r) => {
                     let tr = document.createElement('tr'); tr.className = 'border-b border-zinc-900';
                     let h = `<td class="p-4 font-mono text-zinc-600 bg-zinc-950/50 border-r border-zinc-900 text-[10px] text-center tracking-widest">${s}</td>`;
                     for (let c = 0; c < 7; c++) {
                         const id = `c_${r}_${c}`;
-                        h += `<td class="p-0 border-r border-zinc-900"><div class="matrix-cell h-full flex items-center justify-center text-center p-2 text-white hover:bg-zinc-900/30 transition-colors cursor-text text-xs leading-relaxed" contenteditable="true" data-id="${id}">${data[id]||''}</div></td>`;
+                        h += `<td class="p-0 border-r border-zinc-900"><div class="matrix-cell h-full flex items-center justify-center text-center p-2 text-white hover:bg-zinc-900/30 transition-colors cursor-text text-xs leading-relaxed" contenteditable="true" data-id="${id}">${escCell(data[id] || '')}</div></td>`;
                     }
                     tr.innerHTML = h; document.getElementById('routine-matrix-body').appendChild(tr);
                 });
